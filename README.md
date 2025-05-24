@@ -1,2 +1,0 @@
-# Unicx
-Unicx project
