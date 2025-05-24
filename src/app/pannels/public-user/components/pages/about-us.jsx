@@ -14,19 +14,15 @@ function AboutUsPage() {
     return (
         <>
             {/* JOBS CATEGORIES SECTION START */}
-            <SectionJobCategories />
             {/* JOBS CATEGORIES SECTION END */}
 
             {/* HOW IT WORK SECTION START */}
-            <SectionHowItWorks />
             {/* HOW IT WORK SECTION END */}
 
             {/* EXPLORE NEW LIFE START */}
-            <SectionUploadCV />
             {/* EXPLORE NEW LIFE END */}
 
             {/* TOP COMPANIES START */}
-            <SectionTopCompanies />
             {/* TOP COMPANIES END */}
         </>
     )
