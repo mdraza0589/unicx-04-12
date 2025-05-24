@@ -194,7 +194,7 @@ function SubSubCategory() {
         >
           <div className="container mt-5">
             <div className="row justify-content-center">
-              <div className="col-lg-10 col-xl-8">
+              <div className="col-lg-12 col-xl-12">
                 <h2 className="mb-4 mt-5 text-center">
                   {editId ? 'Update Sub-Sub-Category' : 'Add New Sub-Sub-Category'}
                 </h2>
