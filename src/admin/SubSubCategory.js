@@ -1,5 +1,4 @@
 import React, { useState, useEffect } from 'react';
-import Sidebar from '../layouts/sidebar';
 import {
   getCategories,
   getSubCategories,
@@ -8,6 +7,7 @@ import {
   updateSubSubCategory,
   deleteSubSubCategory
 } from '../api';
+import { useNavigate } from 'react-router-dom';
 import {
   FaBars,
   FaTimes,
@@ -16,6 +16,7 @@ import {
   FaTags as SubCategoryIcon,
   FaBoxes as SubSubCategoryIcon,
 } from 'react-icons/fa';
+import Sidebar from '../layouts/sidebar';
 
 function SubSubCategory() {
   const [categoryId, setCategoryId] = useState('');
@@ -37,6 +38,7 @@ function SubSubCategory() {
     { path: '/admin/add-subsubcategory', name: 'Add SubSubCategory', icon: <SubSubCategoryIcon /> },
   ];
 
+  const navigate = useNavigate();
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
   useEffect(() => {
@@ -75,7 +77,7 @@ function SubSubCategory() {
     }
   };
 
-  const fetchSubCategories = async (categoryId) => {
+  const fetchSubCategories = async () => {
     try {
       const data = await getSubCategories();
       setSubCategories(data);
@@ -117,16 +119,16 @@ function SubSubCategory() {
           subcategory_id: subCategoryId,
           name
         });
-        setMessage(res.message);
       } else {
         res = await addSubSubCategory({
           category_id: categoryId,
           subcategory_id: subCategoryId,
           name
         });
-        setMessage(res.message);
       }
+      setMessage(res.message);
 
+      // Reset form
       setCategoryId('');
       setSubCategoryId('');
       setName('');
@@ -194,7 +196,7 @@ function SubSubCategory() {
         >
           <div className="container mt-5">
             <div className="row justify-content-center">
-              <div className="col-lg-12 col-xl-12">
+              <div className="col-lg-10 col-xl-8">
                 <h2 className="mb-4 mt-5 text-center">
                   {editId ? 'Update Sub-Sub-Category' : 'Add New Sub-Sub-Category'}
                 </h2>
@@ -266,7 +268,7 @@ function SubSubCategory() {
                 </form>
 
                 {message && (
-                  <div className={`alert ${message.toLowerCase().includes('success') ? 'alert-success' : 'alert-danger'}`}>
+                  <div className={`alert ${message.includes('success') ? 'alert-success' : 'alert-danger'}`}>
                     {message}
                   </div>
                 )}
@@ -302,18 +304,26 @@ function SubSubCategory() {
                                 <td>{item.subcategory_name}</td>
                                 <td>{item.name}</td>
                                 <td>
-                                  <button
-                                    onClick={() => handleEdit(item)}
-                                    className="btn btn-warning btn-sm me-2"
-                                  >
-                                    Edit
-                                  </button>
-                                  <button
-                                    onClick={() => handleDelete(item.id)}
-                                    className="btn btn-danger btn-sm"
-                                  >
-                                    Delete
-                                  </button>
+                                  <div className="d-flex flex-wrap gap-2">
+                                    <button
+                                      onClick={() => handleEdit(item)}
+                                      className="btn btn-sm btn-warning"
+                                    >
+                                      Edit
+                                    </button>
+                                    <button
+                                      onClick={() => handleDelete(item.id)}
+                                      className="btn btn-sm btn-danger"
+                                    >
+                                      Delete
+                                    </button>
+                                    <button
+                                      onClick={() => navigate(`/admin/subsubcategory-details/${item.id}`)}
+                                      className="btn btn-sm btn-primary"
+                                    >
+                                      Add Section
+                                    </button>
+                                  </div>
                                 </td>
                               </tr>
                             ))}
