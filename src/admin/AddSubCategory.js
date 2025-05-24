@@ -1,240 +1,176 @@
 import React, { useState, useEffect } from 'react';
-import Sidebar from '../layouts/sidebar';
 import {
-  FaBars,
-  FaTimes,
-  FaTh as DashboardIcon,
-  FaLayerGroup as CategoryIcon,
-  FaTags as SubCategoryIcon,
-  FaBoxes as SubSubCategoryIcon,
-} from 'react-icons/fa';
-import {
-  getSubSubCategories,
-  addSubSubCategory,
-  updateSubSubCategory,
-  deleteSubSubCategory,
+  getCategories,
   getSubCategories,
+  addSubCategory,
+  updateSubCategory,
+  deleteSubCategory
 } from '../api';
 
-function AddSubSubCategory() {
-  const [sidebarOpen, setSidebarOpen] = useState(true);
-  const [name, setName] = useState('');
-  const [parentSubCategoryId, setParentSubCategoryId] = useState('');
-  const [editId, setEditId] = useState(null);
-  const [message, setMessage] = useState('');
-  const [subSubCategories, setSubSubCategories] = useState([]);
+function AddSubCategory() {
+  const [categoryId, setCategoryId] = useState('');
+  const [subName, setSubName] = useState('');
   const [subCategories, setSubCategories] = useState([]);
+  const [categories, setCategories] = useState([]);
+  const [message, setMessage] = useState('');
+  const [editId, setEditId] = useState(null);
 
-  const menuItems = [
-    { path: '/admin', name: 'Dashboard', icon: <DashboardIcon /> },
-    { path: '/admin/add-category', name: 'Add Category', icon: <CategoryIcon /> },
-    { path: '/admin/add-subcategory', name: 'Add SubCategory', icon: <SubCategoryIcon /> },
-    { path: '/admin/add-subsubcategory', name: 'Add SubSubCategory', icon: <SubSubCategoryIcon /> },
-  ];
+  useEffect(() => {
+    fetchCategories();
+    fetchSubCategories();
+  }, []);
 
-  const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
-
-  const fetchData = async () => {
+  const fetchCategories = async () => {
     try {
-      const [subSubCats, subCats] = await Promise.all([
-        getSubSubCategories(),
-        getSubCategories(),
-      ]);
-      setSubSubCategories(subSubCats);
-      setSubCategories(subCats);
-    } catch (err) {
-      setMessage('Failed to fetch data.');
+      const data = await getCategories();
+      setCategories(data);
+    } catch (error) {
+      setMessage('Failed to fetch categories.');
+      console.error(error);
     }
   };
 
-  useEffect(() => {
-    fetchData();
-  }, []);
+  const fetchSubCategories = async () => {
+    try {
+      const data = await getSubCategories();
+      setSubCategories(data);
+    } catch (error) {
+      setMessage('Failed to fetch subcategories.');
+      console.error(error);
+    }
+  };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    if (!name.trim() || !parentSubCategoryId) {
-      setMessage('Please fill in all fields.');
+    if (!categoryId || !subName.trim()) {
+      setMessage('Please select a category and enter subcategory name.');
       return;
     }
 
     try {
+      let res;
       if (editId) {
-        const res = await updateSubSubCategory(editId, name, parentSubCategoryId);
+        res = await updateSubCategory(editId, { category_id: categoryId, name: subName });
         setMessage(res.message);
       } else {
-        const res = await addSubSubCategory(name, parentSubCategoryId);
+        res = await addSubCategory({ category_id: categoryId, name: subName });
         setMessage(res.message);
       }
 
-      setName('');
-      setParentSubCategoryId('');
+      setCategoryId('');
+      setSubName('');
       setEditId(null);
-      fetchData();
-    } catch (err) {
-      setMessage('Error occurred while saving.');
+      await fetchSubCategories();
+    } catch (error) {
+      setMessage(error.response?.data?.message || 'Error occurred while saving.');
+      console.error(error);
     }
   };
 
-  const handleEdit = (item) => {
-    setName(item.name);
-    setParentSubCategoryId(item.parentSubCategoryId);
-    setEditId(item.id);
+  const handleEdit = (sub) => {
+    setCategoryId(sub.category_id);
+    setSubName(sub.name);
+    setEditId(sub.id);
   };
 
   const handleDelete = async (id) => {
-    if (!window.confirm('Are you sure you want to delete this SubSubCategory?')) return;
+    if (!window.confirm('Are you sure you want to delete this subcategory?')) return;
 
     try {
-      const res = await deleteSubSubCategory(id);
+      const res = await deleteSubCategory(id);
       setMessage(res.message);
-      fetchData();
-    } catch (err) {
-      setMessage('Failed to delete sub-sub-category.');
+      await fetchSubCategories();
+    } catch (error) {
+      setMessage(error.response?.data?.message || 'Failed to delete subcategory.');
+      console.error(error);
     }
   };
 
   return (
-    <>
-      <nav
-        className="navbar navbar-expand-lg navbar-light bg-light border-bottom px-5"
-        style={{
-          position: 'fixed',
-          top: 0,
-          left: sidebarOpen ? '250px' : '80px', // Adjust to your sidebar width
-          width: sidebarOpen ? 'calc(100% - 240px)' : 'calc(100% - 80px)', // Width adjustment based on sidebar
-          zIndex: 1030, // Higher than sidebar or other elements
-          transition: 'left 0.3s ease, width 0.3s ease',
-        }}
-      >
-        <div className="container-fluid">
-          <h4 className="mb-0 fw-semibold fs-4">Sub Category Management</h4>
-        </div>
-      </nav>
+    <div style={{ padding: '20px', maxWidth: '700px', margin: 'auto' }}>
+      <h2>{editId ? 'Update Subcategory' : 'Add New Subcategory'}</h2>
 
-      <div className="d-flex" style={{ paddingTop: '20px' }}>
-        <Sidebar isOpen={sidebarOpen} menuItems={menuItems} toggleSidebar={toggleSidebar} />
+      <form onSubmit={handleSubmit}>
+        <select
+          value={categoryId}
+          onChange={(e) => setCategoryId(e.target.value)}
+          style={{ padding: '10px', width: '100%', marginBottom: '10px' }}
+          required
+        >
+          <option value="">Select Category</option>
+          {categories.map((cat) => (
+            <option key={cat.id} value={cat.id}>{cat.name}</option>
+          ))}
+        </select>
 
-        <div
-          className="flex-grow-1"
+        <input
+          type="text"
+          placeholder="Enter subcategory name"
+          value={subName}
+          onChange={(e) => setSubName(e.target.value)}
+          style={{ padding: '10px', width: '100%', marginBottom: '10px' }}
+          required
+        />
+
+        <button
+          type="submit"
           style={{
-            marginLeft: sidebarOpen ? '250px' : '80px', // Adjusting the margin to allow space for sidebar
-            padding: '20px',
-            transition: 'margin-left 0.3s ease',
+            padding: '10px',
+            width: '100%',
+            backgroundColor: editId ? '#ffc107' : '#28a745',
+            color: '#fff',
+            border: 'none',
+            cursor: 'pointer'
           }}
         >
-          <div className="container mt-5">
-            <div className="row justify-content-center">
-              <div className="col-lg-10 col-xl-8">
-                <h2 className="mb-4 mt-5 text-center">
-                  {editId ? 'Update SubCategory' : 'Add New SubCategory'}
-                </h2>
+          {editId ? 'Update Subcategory' : 'Add Subcategory'}
+        </button>
+      </form>
 
-                <form onSubmit={handleSubmit} className="mb-4">
-                  <div className="mb-3">
-                    <input
-                      type="text"
-                      className="form-control"
-                      placeholder="Enter sub-sub-category name"
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      required
-                    />
-                  </div>
+      {message && <p style={{ marginTop: '10px', color: message.includes('success') ? 'green' : 'red' }}>{message}</p>}
 
-                  <div className="mb-3">
-                    <select
-                      className="form-select"
-                      value={parentSubCategoryId}
-                      onChange={(e) => setParentSubCategoryId(e.target.value)}
-                      required
-                    >
-                      <option value="">Select SubCategory</option>
-                      {subCategories.map((sub) => (
-                        <option key={sub.id} value={sub.id}>
-                          {sub.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-
+      <h3 style={{ marginTop: '30px' }}>Subcategory List</h3>
+      <table style={{ width: '100%', borderCollapse: 'collapse', marginTop: '10px' }}>
+        <thead>
+          <tr>
+            <th style={{ border: '1px solid #ccc', padding: '8px' }}>ID</th>
+            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Category</th>
+            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Subcategory</th>
+            <th style={{ border: '1px solid #ccc', padding: '8px' }}>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          {subCategories.length > 0 ? (
+            subCategories.map((sub) => (
+              <tr key={sub.id}>
+                <td style={{ border: '1px solid #ccc', padding: '8px' }}>{sub.id}</td>
+                <td style={{ border: '1px solid #ccc', padding: '8px' }}>{sub.category_name}</td>
+                <td style={{ border: '1px solid #ccc', padding: '8px' }}>{sub.name}</td>
+                <td style={{ border: '1px solid #ccc', padding: '8px' }}>
                   <button
-                    type="submit"
-                    className={`btn ${editId ? 'btn-warning' : 'btn-primary'} w-100`}
+                    onClick={() => handleEdit(sub)}
+                    style={{ marginRight: '10px', backgroundColor: '#ffc107', border: 'none', padding: '5px' }}
                   >
-                    {editId ? 'Update SubCategory' : 'Add SubCategory'}
+                    Edit
                   </button>
-                </form>
-
-                {message && (
-                  <div
-                    className={`alert ${
-                      message.toLowerCase().includes('success')
-                        ? 'alert-success'
-                        : 'alert-danger'
-                    }`}
+                  <button
+                    onClick={() => handleDelete(sub.id)}
+                    style={{ backgroundColor: '#dc3545', color: '#fff', border: 'none', padding: '5px' }}
                   >
-                    {message}
-                  </div>
-                )}
-
-                <h3 className="mt-4">SubSubCategory List</h3>
-                <div className="table-responsive">
-                  <table className="table table-bordered">
-                    <thead>
-                      <tr>
-                        <th>ID</th>
-                        <th>Name</th>
-                        <th>Parent SubCategory</th>
-                        <th>Actions</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      {subSubCategories.length > 0 ? (
-                        subSubCategories.map((item) => (
-                          <tr key={item.id}>
-                            <td>{item.id}</td>
-                            <td>{item.name}</td>
-                            <td>
-                              {
-                                subCategories.find(
-                                  (sub) => sub.id === item.parentSubCategoryId
-                                )?.name || 'N/A'
-                              }
-                            </td>
-                            <td>
-                              <button
-                                onClick={() => handleEdit(item)}
-                                className="btn btn-warning btn-sm me-2"
-                              >
-                                Edit
-                              </button>
-                              <button
-                                onClick={() => handleDelete(item.id)}
-                                className="btn btn-danger btn-sm"
-                              >
-                                Delete
-                              </button>
-                            </td>
-                          </tr>
-                        ))
-                      ) : (
-                        <tr>
-                          <td colSpan="4" className="text-center">
-                            No sub-sub-categories found.
-                          </td>
-                        </tr>
-                      )}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </>
+                    Delete
+                  </button>
+                </td>
+              </tr>
+            ))
+          ) : (
+            <tr>
+              <td colSpan="4" style={{ padding: '8px', textAlign: 'center' }}>No subcategories found.</td>
+            </tr>
+          )}
+        </tbody>
+      </table>
+    </div>
   );
 }
 
-export default AddSubSubCategory;
+export default AddSubCategory;
