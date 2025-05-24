@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import Sidebar from '../layouts/sidebar';
 import {
   getCategories,
   getSubCategories,
@@ -7,7 +8,14 @@ import {
   updateSubSubCategory,
   deleteSubSubCategory
 } from '../api';
-import { useNavigate } from 'react-router-dom';
+import {
+  FaBars,
+  FaTimes,
+  FaTh as DashboardIcon,
+  FaLayerGroup as CategoryIcon,
+  FaTags as SubCategoryIcon,
+  FaBoxes as SubSubCategoryIcon,
+} from 'react-icons/fa';
 
 function SubSubCategory() {
   const [categoryId, setCategoryId] = useState('');
@@ -20,8 +28,16 @@ function SubSubCategory() {
   const [message, setMessage] = useState('');
   const [editId, setEditId] = useState(null);
   const [loading, setLoading] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(true);
 
-  const navigate = useNavigate();
+  const menuItems = [
+    { path: '/admin', name: 'Dashboard', icon: <DashboardIcon /> },
+    { path: '/admin/add-category', name: 'Add Category', icon: <CategoryIcon /> },
+    { path: '/admin/add-subcategory', name: 'Add SubCategory', icon: <SubCategoryIcon /> },
+    { path: '/admin/add-subsubcategory', name: 'Add SubSubCategory', icon: <SubSubCategoryIcon /> },
+  ];
+
+  const toggleSidebar = () => setSidebarOpen(!sidebarOpen);
 
   useEffect(() => {
     fetchCategories();
@@ -59,7 +75,7 @@ function SubSubCategory() {
     }
   };
 
-  const fetchSubCategories = async () => {
+  const fetchSubCategories = async (categoryId) => {
     try {
       const data = await getSubCategories();
       setSubCategories(data);
@@ -101,16 +117,16 @@ function SubSubCategory() {
           subcategory_id: subCategoryId,
           name
         });
+        setMessage(res.message);
       } else {
         res = await addSubSubCategory({
           category_id: categoryId,
           subcategory_id: subCategoryId,
           name
         });
+        setMessage(res.message);
       }
-      setMessage(res.message);
 
-      // Reset form
       setCategoryId('');
       setSubCategoryId('');
       setName('');
@@ -148,140 +164,173 @@ function SubSubCategory() {
   };
 
   return (
-    <div className="container" style={{ padding: '20px', maxWidth: '1000px', margin: 'auto' }}>
-      <h2 className="text-center mb-4">
-        {editId ? 'Update Sub-Sub-Category' : 'Add New Sub-Sub-Category'}
-      </h2>
-
-      <form onSubmit={handleSubmit} className="card p-4 mb-4">
-        <div className="row g-3">
-          <div className="col-md-4">
-            <label htmlFor="category" className="form-label">Category</label>
-            <select
-              id="category"
-              className="form-select"
-              value={categoryId}
-              onChange={(e) => setCategoryId(e.target.value)}
-              required
-            >
-              <option value="">Select Category</option>
-              {categories.map((cat) => (
-                <option key={cat.id} value={cat.id}>{cat.name}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="col-md-4">
-            <label htmlFor="subcategory" className="form-label">Subcategory</label>
-            <select
-              id="subcategory"
-              className="form-select"
-              value={subCategoryId}
-              onChange={(e) => setSubCategoryId(e.target.value)}
-              required
-              disabled={!categoryId}
-            >
-              <option value="">Select Subcategory</option>
-              {filteredSubCategories.map((sub) => (
-                <option key={sub.id} value={sub.id}>{sub.name}</option>
-              ))}
-            </select>
-          </div>
-
-          <div className="col-md-4">
-            <label htmlFor="name" className="form-label">Name</label>
-            <input
-              type="text"
-              id="name"
-              className="form-control"
-              placeholder="Enter sub-sub-category name"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              required
-            />
-          </div>
+    <>
+      <nav
+        className="navbar navbar-expand-lg navbar-light bg-light border-bottom px-5"
+        style={{
+          position: 'fixed',
+          top: 0,
+          left: sidebarOpen ? '250px' : '80px',
+          width: sidebarOpen ? 'calc(100% - 240px)' : 'calc(100% - 80px)',
+          zIndex: 1030,
+          transition: 'left 0.3s ease, width 0.3s ease',
+        }}
+      >
+        <div className="container-fluid">
+          <h4 className="mb-0 fw-semibold fs-4">Sub-Sub-Category Management</h4>
         </div>
+      </nav>
 
-        <div className="mt-3">
-          <button
-            type="submit"
-            className={`btn w-100 ${editId ? 'btn-warning' : 'btn-primary'}`}
-            disabled={loading}
-          >
-            {loading ? (
-              <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
-            ) : editId ? 'Update Sub-Sub-Category' : 'Add Sub-Sub-Category'}
-          </button>
-        </div>
-      </form>
+      <div className="d-flex" style={{ paddingTop: '20px' }}>
+        <Sidebar isOpen={sidebarOpen} menuItems={menuItems} toggleSidebar={toggleSidebar} />
 
-      {message && (
-        <div className={`alert ${message.includes('success') ? 'alert-success' : 'alert-danger'}`}>
-          {message}
-        </div>
-      )}
+        <div
+          className="flex-grow-1"
+          style={{
+            marginLeft: sidebarOpen ? '250px' : '80px',
+            padding: '20px',
+            transition: 'margin-left 0.3s ease',
+          }}
+        >
+          <div className="container mt-5">
+            <div className="row justify-content-center">
+              <div className="col-lg-10 col-xl-8">
+                <h2 className="mb-4 mt-5 text-center">
+                  {editId ? 'Update Sub-Sub-Category' : 'Add New Sub-Sub-Category'}
+                </h2>
 
-      <div className="card">
-        <div className="card-header">
-          <h3 className="mb-0">Sub-Sub-Category List</h3>
-        </div>
-        <div className="card-body">
-          {loading ? (
-            <div className="text-center">
-              <div className="spinner-border" role="status">
-                <span className="visually-hidden">Loading...</span>
+                <form onSubmit={handleSubmit} className="mb-4">
+                  <div className="row g-3">
+                    <div className="col-md-4">
+                      <label htmlFor="category" className="form-label">Category</label>
+                      <select
+                        id="category"
+                        className="form-select"
+                        value={categoryId}
+                        onChange={(e) => setCategoryId(e.target.value)}
+                        required
+                      >
+                        <option value="">Select Category</option>
+                        {categories.map((cat) => (
+                          <option key={cat.id} value={cat.id}>{cat.name}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="col-md-4">
+                      <label htmlFor="subcategory" className="form-label">Subcategory</label>
+                      <select
+                        id="subcategory"
+                        className="form-select"
+                        value={subCategoryId}
+                        onChange={(e) => setSubCategoryId(e.target.value)}
+                        required
+                        disabled={!categoryId}
+                      >
+                        <option value="">Select Subcategory</option>
+                        {filteredSubCategories.map((sub) => (
+                          <option key={sub.id} value={sub.id}>{sub.name}</option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div className="col-md-4">
+                      <label htmlFor="name" className="form-label">Name</label>
+                      <input
+                        type="text"
+                        id="name"
+                        className="form-control"
+                        placeholder="Enter sub-sub-category name"
+                        value={name}
+                        onChange={(e) => setName(e.target.value)}
+                        required
+                      />
+                    </div>
+                  </div>
+
+                  <div className="mt-3">
+                    <button
+                      type="submit"
+                      className={`btn w-100 ${editId ? 'btn-warning' : 'btn-primary'}`}
+                      disabled={loading}
+                    >
+                      {loading ? (
+                        <span className="spinner-border spinner-border-sm" role="status" aria-hidden="true"></span>
+                      ) : editId ? (
+                        'Update Sub-Sub-Category'
+                      ) : (
+                        'Add Sub-Sub-Category'
+                      )}
+                    </button>
+                  </div>
+                </form>
+
+                {message && (
+                  <div className={`alert ${message.toLowerCase().includes('success') ? 'alert-success' : 'alert-danger'}`}>
+                    {message}
+                  </div>
+                )}
+
+                <div className="card mt-4">
+                  <div className="card-header">
+                    <h3 className="mb-0">Sub-Sub-Category List</h3>
+                  </div>
+                  <div className="card-body">
+                    {loading ? (
+                      <div className="text-center">
+                        <div className="spinner-border" role="status">
+                          <span className="visually-hidden">Loading...</span>
+                        </div>
+                      </div>
+                    ) : subSubCategories.length > 0 ? (
+                      <div className="table-responsive">
+                        <table className="table table-striped table-hover">
+                          <thead>
+                            <tr>
+                              <th>ID</th>
+                              <th>Category</th>
+                              <th>Subcategory</th>
+                              <th>Name</th>
+                              <th>Actions</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            {subSubCategories.map((item) => (
+                              <tr key={item.id}>
+                                <td>{item.id}</td>
+                                <td>{item.category_name}</td>
+                                <td>{item.subcategory_name}</td>
+                                <td>{item.name}</td>
+                                <td>
+                                  <button
+                                    onClick={() => handleEdit(item)}
+                                    className="btn btn-warning btn-sm me-2"
+                                  >
+                                    Edit
+                                  </button>
+                                  <button
+                                    onClick={() => handleDelete(item.id)}
+                                    className="btn btn-danger btn-sm"
+                                  >
+                                    Delete
+                                  </button>
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    ) : (
+                      <div className="text-center py-4">No sub-sub-categories found.</div>
+                    )}
+                  </div>
+                </div>
               </div>
             </div>
-          ) : subSubCategories.length > 0 ? (
-            <div className="table-responsive">
-              <table className="table table-striped table-hover">
-                <thead>
-                  <tr>
-                    <th>ID</th>
-                    <th>Category</th>
-                    <th>Subcategory</th>
-                    <th>Name</th>
-                    <th>Actions</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {subSubCategories.map((item) => (
-                    <tr key={item.id}>
-                      <td>{item.id}</td>
-                      <td>{item.category_name}</td>
-                      <td>{item.subcategory_name}</td>
-                      <td>{item.name}</td>
-                      <td>
-                        <button
-                          onClick={() => handleEdit(item)}
-                          className="btn btn-sm btn-warning me-2"
-                        >
-                          Edit
-                        </button>
-                        <button
-                          onClick={() => handleDelete(item.id)}
-                          className="btn btn-sm btn-danger"
-                        >
-                          Delete
-                        </button>
-                        <button
-                          onClick={() => navigate(`/admin/subsubcategory-details/${item.id}`)}
-                          className="btn btn-sm btn-primary me-2"
-                        >
-                          Add Section
-                        </button>
-                      </td>
-                    </tr>
-                  ))}
-                </tbody>
-              </table>
-            </div>
-          ) : (
-            <div className="text-center py-4">No sub-sub-categories found.</div>
-          )}
+          </div>
         </div>
       </div>
-    </div>
+    </>
   );
 }
 
