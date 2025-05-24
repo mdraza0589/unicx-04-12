@@ -1,0 +1,94 @@
+const express = require("express");
+const cors = require("cors");
+const fileUpload = require('express-fileupload');
+const path = require('path');
+const fs = require('fs');
+const app = express();
+const PORT = process.env.PORT || 5000;
+require('dotenv').config();
+
+
+// Middleware
+app.use(cors());
+app.use(express.json({ limit: '50mb' }));
+app.use(express.urlencoded({ extended: true, limit: '50mb' }));
+
+// Request logging
+app.use((req, res, next) => {
+  console.log(`[${req.method}] ${req.url}`);
+  next();
+});
+
+// File upload middleware
+app.use(fileUpload({
+  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  createParentPath: true,
+  useTempFiles: true,
+  tempFileDir: '/tmp/',
+  debug: true // Enable debugging
+}));
+
+// Ensure upload directories exist
+const uploadsDir = path.join(__dirname, 'uploads');
+const sectionsDir = path.join(uploadsDir, 'sections');
+
+if (!fs.existsSync(uploadsDir)) {
+  fs.mkdirSync(uploadsDir, { recursive: true });
+  console.log('Created uploads directory');
+}
+
+if (!fs.existsSync(sectionsDir)) {
+  fs.mkdirSync(sectionsDir, { recursive: true });
+  console.log('Created sections directory');
+}
+
+// Serve static files from uploads directory
+app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
+
+// Test route for server health
+app.get('/api/health', (req, res) => {
+  res.json({ status: 'ok', message: 'Server is running' });
+});
+
+// Add a dedicated endpoint for file uploads
+app.post('/upload-section-image', (req, res) => {
+  console.log('Received upload request');
+  console.log('Files in request:', req.files);
+  
+  // Check if file exists in the request
+  if (!req.files || !req.files.image) {
+    return res.status(400).json({ message: 'No file uploaded' });
+  }
+
+  const file = req.files.image;
+  console.log('File info:', { name: file.name, size: file.size, mimetype: file.mimetype });
+  
+  // Generate unique filename
+  const filename = `section_${Date.now()}_${file.name.replace(/\s+/g, '_')}`;
+  const filepath = path.join(sectionsDir, filename);
+  
+  console.log('Saving file to:', filepath);
+  
+  file.mv(filepath, (err) => {
+    if (err) {
+      console.error('Error uploading file:', err);
+      return res.status(500).json({ message: 'Error uploading file', error: err.message });
+    }
+    
+    const relativePath = `/uploads/sections/${filename}`;
+    console.log('File saved successfully. Path:', relativePath);
+    
+    res.status(200).json({
+      filename,
+      path: relativePath
+    });
+  });
+});
+
+const db = require("../server/database");
+require('../server/db')(app, db);
+
+// Start server
+app.listen(PORT, () => {
+  console.log(`Server running on http://localhost:${PORT}`);
+});
