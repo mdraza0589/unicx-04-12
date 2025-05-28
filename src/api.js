@@ -7,6 +7,8 @@ const api = axios.create({
   }
 });
 
+//new api.js file
+
 // Categories API
 export const getCategories = async () => {
   try {
