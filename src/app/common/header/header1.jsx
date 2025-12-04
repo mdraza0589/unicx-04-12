@@ -4,6 +4,9 @@ import { publicUser } from "../../../globals/route-names";
 import { useState, useEffect } from "react";
 import { getCategories, getSubCategories, getSubSubCategories } from "../../../api";
 import TrademarkSearch from "../../pannels/public-user/components/pages/TrademarkSearch";
+import { FcCallback } from "react-icons/fc";
+import { RiArrowDropDownLine } from "react-icons/ri";
+import './header1.css'
 
 function Header1({ _config }) {
     const [menuActive, setMenuActive] = useState(false);
@@ -37,11 +40,46 @@ function Header1({ _config }) {
         setMenuActive(!menuActive);
     };
 
+
+    const handleDropdownClick = () => {
+        setMenuActive(false);
+    };
+
     const getSubsForCategory = (categoryId) =>
         subCategories.filter(sub => sub.category_id === categoryId);
 
     const getSubSubsForSubCategory = (subCategoryId) =>
         subSubCategories.filter(subsub => subsub.subcategory_id === subCategoryId);
+
+    useEffect(() => {
+        if (loading) return;
+
+        const handleSubmenuToggle = (e) => {
+            if (window.innerWidth <= 991) {
+                const li = e.target.closest("li");
+                if (!li) return;
+
+                if (li.classList.contains("has-child") || li.classList.contains("dropdown")) {
+                    e.preventDefault();
+                    li.classList.toggle("nav-active");
+                }
+            }
+        };
+
+        const menuLinks = document.querySelectorAll(
+            ".header-nav .nav li.has-child > a, " +
+            ".header-nav .nav li.has-child > .nav-link, " +
+            ".header-nav .nav li.dropdown > a"
+        );
+
+        menuLinks.forEach((link) => link.addEventListener("click", handleSubmenuToggle));
+
+        return () => {
+            menuLinks.forEach((link) =>
+                link.removeEventListener("click", handleSubmenuToggle)
+            );
+        };
+    }, [loading]);
 
     return (
         <>
@@ -52,11 +90,12 @@ function Header1({ _config }) {
                             <div className="logo-header">
                                 <div className="logo-header-inner logo-header-one">
                                     <NavLink to={publicUser.HOME1}>
-                                        <JobZImage src="images/Logo_UniCX_Animation.gif" alt="" />
+                                        <JobZImage src="images/UniCX-logo.gif" alt="" />
                                     </NavLink>
                                 </div>
                             </div>
 
+                            {/* Mobile Menu Toggle Button */}
                             <button
                                 id="mobile-side-drawer"
                                 data-target=".header-nav"
@@ -73,27 +112,44 @@ function Header1({ _config }) {
 
                             {!loading && (
                                 <div className="nav-animation header-nav navbar-collapse collapse d-flex justify-content-center">
+
+                                    <button
+                                        type="button"
+                                        className="close-menu-btn"
+                                        onClick={handleNavigationClick}
+                                    >
+                                        &times;
+                                    </button>
+
                                     <ul className="nav navbar-nav">
-                                        {/* Dynamic Categories Menu */}
+                                        {/* Dynamic Categories */}
                                         {categories.map((category) => {
                                             const categorySubs = getSubsForCategory(category.id);
                                             return (
-                                                <li key={`cat-${category.id}`} className={categorySubs.length > 0 ? "has-child" : ""}>
-                                                    <a href="/">{category.name}</a>
+                                                <li
+                                                    key={`cat-${category.id}`}
+                                                    className={`${categorySubs.length > 0 ? "has-child" : ""}`}>
+                                                    {/* <NavLink to={`/category/${category.id}`}>{category.name}</NavLink> */}
+                                                    <NavLink>{category.name}</NavLink>
                                                     {categorySubs.length > 0 && (
-                                                        <ul className="sub-menu">
+                                                        <ul className="sub-menu sub-menu1">
                                                             {categorySubs.map((sub) => {
                                                                 const subSubs = getSubSubsForSubCategory(sub.id);
                                                                 return (
                                                                     <li key={`sub-${sub.id}`} className={subSubs.length > 0 ? "has-child" : ""}>
-                                                                        <NavLink to={`/category/${category.id}/subcategory/${sub.id}`}>
+                                                                        {/* sub-menu1 should not close sidebar */}
+                                                                        {/* <NavLink to={`/subcategory/${sub.id}`}>
+                                                                            {sub.name}
+                                                                        </NavLink> */}
+                                                                        <NavLink>
                                                                             {sub.name}
                                                                         </NavLink>
                                                                         {subSubs.length > 0 && (
-                                                                            <ul className="sub-menu">
+                                                                            <ul className="sub-menu2">
                                                                                 {subSubs.map((subsub) => (
                                                                                     <li key={`subsub-${subsub.id}`}>
-                                                                                        <NavLink to={`/subsubcategory/${subsub.id}`}>
+                                                                                        {/* sub-menu2 SHOULD close sidebar */}
+                                                                                        <NavLink to={`/subsubcategory/${subsub.id}`} onClick={handleDropdownClick}>
                                                                                             {subsub.name}
                                                                                         </NavLink>
                                                                                     </li>
@@ -109,13 +165,41 @@ function Header1({ _config }) {
                                             );
                                         })}
 
-                                        {/* MORE Dropdown Menu */}
+                                        {/* More Dropdown */}
                                         <li className="dropdown">
-                                            <a href="#">More</a>
-                                            <ul className="dropdown-menu">
-                                                <li><NavLink to={publicUser.pages.ABOUT}>About</NavLink></li>
-                                                <li><NavLink to={publicUser.HOME2}>Home-2</NavLink></li>
-                                                <li><NavLink to={publicUser.HOME3}>Home-3</NavLink></li>
+                                            <a href="#" role="button" tabIndex="0"><RiArrowDropDownLine style={{ fontSize: '2rem' }} /></a>
+                                            <ul className="sub-menu sub-menu1">
+                                                <li><NavLink to={publicUser.pages.ABOUT} onClick={handleDropdownClick}>About</NavLink></li>
+                                                <li><NavLink to={publicUser.pages.CONTACT} onClick={handleDropdownClick}>Contact Us</NavLink></li>
+
+                                                {/* Calculator Dropdown with sub-menu2 */}
+                                                <li className="has-child">
+                                                    <NavLink to={publicUser.calculator.CALCULATOR_ALL}>Calculators</NavLink>
+                                                    <ul className="sub-menu2">
+                                                        <li><NavLink to={publicUser.calculator.GSTCalculator} onClick={handleDropdownClick}>GST Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.ITRCalculator} onClick={handleDropdownClick}>Income Tax Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.EPFCalculator} onClick={handleDropdownClick}>EPF Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.NPSCalculator} onClick={handleDropdownClick}>NPS Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.HRACalculator} onClick={handleDropdownClick}>HRA Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.SIPCalculator} onClick={handleDropdownClick}>SIP Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.GratuityCalculator} onClick={handleDropdownClick}>Gratuity Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.RetirementCalculator} onClick={handleDropdownClick}>Retirement Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.RDCalculator} onClick={handleDropdownClick}>RD Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.SimpleInterestCalculator} onClick={handleDropdownClick}>Simple Interest Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.TDSCalculator} onClick={handleDropdownClick}>TDS Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.PPFCalculator} onClick={handleDropdownClick}>PPF Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.MutualFundCalculator} onClick={handleDropdownClick}>Mutual Fund Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.EMICalculator} onClick={handleDropdownClick}>EMI Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.FDCalculator} onClick={handleDropdownClick}>Fixed Deposit Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.HomeEMICalculator} onClick={handleDropdownClick}>Home Loan EMI Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.LumpsumCalculator} onClick={handleDropdownClick}>Lumpsum Calculator</NavLink></li>
+                                                        <li><NavLink to={publicUser.calculator.BusinessCalculator} onClick={handleDropdownClick}>Business Tax Calculator</NavLink></li>
+                                                    </ul>
+                                                </li>
+
+                                                <li><NavLink to={publicUser.pages.FAQ} onClick={handleDropdownClick}>FAQ</NavLink></li>
+                                                <li><NavLink to={publicUser.pages.TestPage5} onClick={handleDropdownClick}>Blogs</NavLink></li>
+                                                <li><NavLink to={publicUser.pages.TestPage3} onClick={handleDropdownClick}>Case Study</NavLink></li>
                                             </ul>
                                         </li>
                                     </ul>
@@ -129,9 +213,12 @@ function Header1({ _config }) {
                                         <a
                                             href="#"
                                             className="header-search-icon"
+                                            role="button"
+                                            tabIndex="0"
                                             onClick={(e) => {
                                                 e.preventDefault();
                                                 navigate('/trademark-search');
+                                                setMenuActive(false);
                                             }}
                                         >
                                             <i className="feather-search" />
@@ -141,13 +228,17 @@ function Header1({ _config }) {
                                 <div className="extra-cell">
                                     <div className="header-nav-btn-section">
                                         <div className="twm-nav-btn-left">
-                                            <a className="twm-nav-sign-up" data-bs-toggle="modal" href="#sign_up_popup" role="button">
-                                                <i className="feather-log-in" /> Sign Up
-                                            </a>
+                                            <div className="twm-nav-sign-up">
+                                                <FcCallback className="font-icon-contact" />
+                                                <NavLink style={{ textDecoration: 'none' }} to={publicUser.pages.CONTACT} onClick={handleDropdownClick}>
+                                                    Contact-Us
+                                                </NavLink>
+                                            </div>
                                         </div>
                                         <div className="twm-nav-btn-right">
                                             <a className="twm-nav-post-a-job" data-bs-toggle="modal" href="#sign_up_popup2" role="button">
-                                                <i className="feather-log-in" /> Sign In
+                                                <i className="feather-log-in" />
+                                                <span>Sign In</span>
                                             </a>
                                         </div>
                                     </div>
@@ -167,5 +258,4 @@ function Header1({ _config }) {
         </>
     );
 }
-
 export default Header1;

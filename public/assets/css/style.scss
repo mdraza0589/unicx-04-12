@@ -135,7 +135,7 @@ This files [Table of contents] are outlined below
 /*Title separators*/
 
 .wt-small-separator{  
-	font-family:$heading-font;
+	// font-family:$heading-font;
 	margin-bottom: 10px;
 	position: relative;
 	display: inline-block;
@@ -774,7 +774,6 @@ This files [Table of contents] are outlined below
 		}
 	}
 }
-
 /*scroll top btn css*/
 button{
 	&.scroltop {
@@ -1572,7 +1571,6 @@ ol.comment-list {
 		}
 	}
 }
-
 /*Comment area*/
 .comments-area {
 	padding: 0;
@@ -2371,7 +2369,6 @@ ol.comment-list {
 		}
 	}
 }
-
 .tw-sidebar-gallery-2{
 	.row{
 		list-style: none;
@@ -3957,7 +3954,6 @@ ol.comment-list {
 		a{margin-bottom: 0px; display: block;}
 	}
 }
-
 .job-categories-style1{
 	.owl-carousel{
 		.owl-stage-outer {
@@ -4758,7 +4754,6 @@ ol.comment-list {
 	margin-bottom: 40px;
 	background-size: cover;
 }
-
 .twm-candi-self-info{
 	position: relative;
 	z-index: 1;
@@ -5551,7 +5546,6 @@ ol.comment-list {
 	}
 
 }
-
 /* Home Page 1 Banner Section Css Start */
 .twm-home1-banner-section{
 	position: relative;
@@ -6341,7 +6335,6 @@ strong {
 		vertical-align: middle;
 	}
 }
-
 .header-widget-wrap {
 	>.header-widget {
 		display: inline-block;
@@ -7138,7 +7131,6 @@ strong {
 .dashboard-message-reply-textarea{
 	margin-top:20px;
 }
-
 /*Edit Profile*/
 .dashboard-profile-photo {
 	position: relative;
@@ -7879,7 +7871,6 @@ strong {
 	}
 
 }
-
 /*default table*/
 .twm-table {
 	position: relative;
@@ -8675,7 +8666,6 @@ h3.twm-title{
 		}
 	}
 }
-
 .twm-about-1-bottom-wrap{
 	max-width: 830px;
 	margin: 0px auto 30px;
@@ -10242,9 +10232,6 @@ h3.twm-title{
 		border-left: 3px solid $clr-primary;
 	}
 }
-
-
-
 /*link hover effect-underline*/
 .twm-jobs-browse,
 .twm-view-prifile{
@@ -10995,12 +10982,6 @@ h3.twm-title{
 	}
 	
 }
-
-
-
-
-
-
 .embed-responsive {
 	position: relative;
 	display: block;
@@ -11748,9 +11729,6 @@ h3.twm-title{
 		}
 	}
 }
-
-
-
 /* Home 5 Millions section*/
 .twm-millions-section-wrap{
 	margin-bottom: 100px;
@@ -12417,7 +12395,6 @@ h3.twm-title{
 /* -------------------------------------------------------------------------------------
    Home Page 6 Start
    ---------------------------------------------------------------------------------------*/
-
 /* Home Page 6 Banner Section Css Start */
 .twm-home-6-banner-section{
 	position: relative;
@@ -13149,7 +13126,6 @@ h3.twm-title{
 .twm-blog-post-h-page6-wrap{
 	background-color: #f3f7fd;
 }
-
 .twm-blog-post-h-page6{
 	background-color: $clr-white;
 	border-radius: 10px;
@@ -13806,9 +13782,16 @@ h3.twm-title{
 	height:490px;
 	overflow: hidden;
 	.swiper-pagination{
-		left: 0px;
+		/* left: 0px; */ /* Removed conflicting left property */
+		right: 10px;
+		top: 50%;
+		transform: translateY(-50%);
+		display: flex;
+		flex-direction: column;
+		gap: 8px;
 		@include breakpoint-480{
-			bottom: -40px;
+			display: none; /* Hide pagination on small screens */
+			bottom: -40px; /* Keep this if it was for other elements that are hidden*/
 		}
 	}
 	@include breakpoint-767{
@@ -13891,8 +13874,6 @@ h3.twm-title{
 	}	  
 
 }
-
-
 /*Get Jobs*/
 .h-page6-getjobs-wrap{
 	position: relative;
@@ -14694,7 +14675,6 @@ h3.twm-title{
 		z-index: -1;
 	}
 }
-
 .hpage-7-featured-block{
 	padding: 20px;
 	border-radius: 10px;
@@ -15483,11 +15463,6 @@ h3.twm-title{
 		
 	}
 }
-
-
-
-
-
 /* About-1 section*/
 .twm-about-9-section-wrap{
 	margin-bottom: 30px;
@@ -16131,8 +16106,6 @@ h3.twm-title{
 	}
 	
 }
-
-
 .rotate-center-2 {
 	animation: 24s linear infinite rotate;
 	position: relative;
@@ -17537,7 +17510,6 @@ h3.twm-title{
 /*-------------------------------------------------------------------
 HOME PAGE 15 START
 --------------------------------------------------------------------*/
-
 /*Mega Menu Start*/
 .has-mega-menu{
 	position: inherit !important;
@@ -18029,8 +18001,6 @@ HOME PAGE 15 START
 		}	
 	} 
 }
-
-
 /* Home Page 16 Banner Section Css Start*/
 .twm-home16-banner-section{
 	max-width: 100%;
@@ -19004,5 +18974,3 @@ HOME PAGE 15 START
 		}
 	}
 }
-
-

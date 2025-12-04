@@ -1,3 +1,5 @@
+
+
 const mysql = require("mysql2");
 require('dotenv').config();
 
@@ -6,8 +8,8 @@ let db;
 function handleDisconnect() {
   db = mysql.createConnection({
   host: "localhost",
-  user: "unicx_user",
-  password: "@#Unicx90099",
+    user: "unicx",
+  password: "StrongPass123!",
   database: "unicxdb"
 });
   

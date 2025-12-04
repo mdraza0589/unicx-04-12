@@ -1,17 +1,15 @@
 import React, { useState } from 'react';
 import ReactQuill from 'react-quill';
 import 'react-quill/dist/quill.snow.css';
-import axios from 'axios';
-
-// Local placeholder image to prevent network errors
-// const PLACEHOLDER_IMAGE = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iI2VlZWVlZSIvPjx0ZXh0IHg9IjUwJSIgeT0iNTAlIiBmb250LWZhbWlseT0iQXJpYWwsIHNhbnMtc2VyaWYiIGZvbnQtc2l6ZT0iMjAiIHRleHQtYW5jaG9yPSJtaWRkbGUiIGRvbWluYW50LWJhc2VsaW5lPSJtaWRkbGUiIGZpbGw9IiM5OTk5OTkiPkltYWdlIE5vdCBGb3VuZDwvdGV4dD48L3N2Zz4=';
+// import axios from 'axios'; // Remove axios as we will use the shared API instance
+import { uploadSectionImage } from '../../../../../api';
 
 const SectionEditor = ({ sections = [], onChange }) => {
   const [loading, setLoading] = useState({});
   const [imageErrors, setImageErrors] = useState({});
-  
-  const BASE_URL = 'http://localhost:5000'; 
-  
+
+  const API_BASE_URL_FOR_STATIC_FILES = 'https://api.unicx.in';
+
   const sectionData = Array.isArray(sections) ? sections : [];
 
   const handleSectionChange = (index, field, value) => {
@@ -28,10 +26,10 @@ const SectionEditor = ({ sections = [], onChange }) => {
 
   const handleImageChange = async (index, e) => {
     const file = e.target.files[0];
-    if (!file) return;
+    if (!file) return; // Exit if no file is selected
 
     setImageErrors(prev => ({ ...prev, [index]: false }));
-    
+
     setLoading(prev => ({ ...prev, [index]: true }));
 
     try {
@@ -42,22 +40,15 @@ const SectionEditor = ({ sections = [], onChange }) => {
       }
 
       const formData = new FormData();
-      formData.append('image', file);
+      formData.append('image', file); // 'image' should match the name your backend expects (req.files.image)
 
-      const response = await axios.post(`${BASE_URL}/upload-section-image`, formData, {
-        headers: {
-          'Content-Type': 'multipart/form-data',
-        },
-      });
+      const responseData = await uploadSectionImage(formData);
 
-      if (response.data && response.data.path) {
-        let imagePath = response.data.path;
-        if (!imagePath.startsWith('http') && !imagePath.startsWith('data:')) {
-          imagePath = `${BASE_URL}${imagePath}`;
-        }
+      if (responseData && responseData.path) {
+        let imagePath = responseData.path;
         handleSectionChange(index, 'image', imagePath);
       } else {
-        throw new Error('Invalid response from server');
+        throw new Error('Invalid response from server: missing path for uploaded image');
       }
     } catch (error) {
       console.error('Error uploading image:', error);
@@ -70,14 +61,14 @@ const SectionEditor = ({ sections = [], onChange }) => {
 
   const addSection = () => {
     const newSection = { title: '', description: '', image: '' };
-    onChange([...sectionData, newSection]);
+    onChange([...sectionData, newSection]); // Add new section and update parent state
   };
 
   const removeSection = (index) => {
     const updatedSections = [...sectionData];
-    updatedSections.splice(index, 1);
-    onChange(updatedSections);
-    
+    updatedSections.splice(index, 1); // Remove section from array
+    onChange(updatedSections); // Update parent state
+
     if (imageErrors[index]) {
       const newErrors = { ...imageErrors };
       delete newErrors[index];
@@ -90,7 +81,7 @@ const SectionEditor = ({ sections = [], onChange }) => {
     if (imagePath.startsWith('http') || imagePath.startsWith('data:')) {
       return imagePath;
     }
-    return `${BASE_URL}${imagePath}`;
+    return `${API_BASE_URL_FOR_STATIC_FILES}${imagePath}`;
   };
 
   return (
@@ -100,12 +91,12 @@ const SectionEditor = ({ sections = [], onChange }) => {
           <p className="text-muted">No sections added yet. Click "Add Section" to create content.</p>
         </div>
       )}
-      
+
       {sectionData.map((section, index) => (
         <div key={index} className="card mb-4">
           <div className="card-header bg-light d-flex justify-content-between align-items-center">
             <h5>{section.title || `Section ${index + 1}`}</h5>
-            <button 
+            <button
               type="button"
               onClick={() => removeSection(index)}
               className="btn btn-sm btn-danger"
@@ -113,7 +104,7 @@ const SectionEditor = ({ sections = [], onChange }) => {
               Remove
             </button>
           </div>
-          
+
           <div className="card-body">
             <div className="mb-3">
               <label htmlFor={`section-title-${index}`} className="form-label">Section Title</label>
@@ -126,7 +117,7 @@ const SectionEditor = ({ sections = [], onChange }) => {
                 required
               />
             </div>
-            
+
             <div className="mb-3">
               <label htmlFor={`section-description-${index}`} className="form-label">Section Description (Rich Text)</label>
               <ReactQuill
@@ -146,7 +137,7 @@ const SectionEditor = ({ sections = [], onChange }) => {
               />
               <small className="text-muted">Add formatting, lists and links to make your content more engaging</small>
             </div>
-            
+
             <div className="mb-3">
               <label htmlFor={`section-image-${index}`} className="form-label">Section Image</label>
               <input
@@ -156,14 +147,14 @@ const SectionEditor = ({ sections = [], onChange }) => {
                 onChange={(e) => handleImageChange(index, e)}
                 className="form-control"
               />
-              
+
               {loading[index] && (
                 <div className="mt-2">
                   <span className="spinner-border spinner-border-sm text-primary me-2" role="status" aria-hidden="true"></span>
                   <span className="text-primary">Uploading...</span>
                 </div>
               )}
-              
+
               {section.image && (
                 <div className="mt-3">
                   {imageErrors[index] ? (
@@ -172,16 +163,16 @@ const SectionEditor = ({ sections = [], onChange }) => {
                       Image failed to load. Please try uploading again.
                     </div>
                   ) : (
-                    <img 
-                      src={getImageUrl(section?.image)}
-                      alt="Section preview" 
+                    <img
+                      src={getImageUrl(section?.image)} // Get the full URL for display
+                      alt="Section preview"
                       className="img-thumbnail"
                       style={{ maxHeight: '150px' }}
                       onError={(e) => {
                         if (!imageErrors[index]) {
                           console.error("Image failed to load:", section.image);
                           setImageErrors(prev => ({ ...prev, [index]: true }));
-                          e.target.style.display = 'none';
+                          e.target.style.display = 'none'; // Hide broken image icon
                         }
                       }}
                     />
@@ -189,8 +180,8 @@ const SectionEditor = ({ sections = [], onChange }) => {
                   <button
                     type="button"
                     onClick={() => {
-                      handleSectionChange(index, 'image', '');
-                      setImageErrors(prev => {
+                      handleSectionChange(index, 'image', ''); // Clear the image path
+                      setImageErrors(prev => { // Clear any related error state
                         const newErrors = { ...prev };
                         delete newErrors[index];
                         return newErrors;
@@ -206,7 +197,7 @@ const SectionEditor = ({ sections = [], onChange }) => {
           </div>
         </div>
       ))}
-      
+
       <div className="d-flex justify-content-center mb-4">
         <button
           type="button"

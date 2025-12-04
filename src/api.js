@@ -1,13 +1,14 @@
+// api.js
 import axios from 'axios';
 
 const api = axios.create({
-  baseURL: 'http://147.93.27.39:5000',
+  // Change this baseURL to your local backend server URL
+  // When deploying, you'll change this to your deployed backend URL (e.g., 'https://api.unicx.in')
+  baseURL: 'https://api.unicx.in', // Changed for local development
   headers: {
     'Content-Type': 'application/json'
   }
 });
-
-//new api.js file
 
 // Categories API
 export const getCategories = async () => {
@@ -19,7 +20,6 @@ export const getCategories = async () => {
     throw error;
   }
 };
-
 
 export const addCategory = async (name) => {
   try {
@@ -56,7 +56,7 @@ export const addSubCategory = async (data) => {
   try {
     const response = await api.post('/add-subcategory', data);
     return response.data;
-  } catch (error) {
+  }  catch (error) {
     console.error('API Error adding subcategory:', error.response || error);
     throw error;
   }
@@ -103,8 +103,6 @@ export const getUsers = async () => {
   }
 };
 
-// Add these to your existing api.js file
-
 // Sub-Sub-Categories API
 export const getSubSubCategories = async () => {
     try {
@@ -115,7 +113,7 @@ export const getSubSubCategories = async () => {
       throw error;
     }
   };
-  
+
   export const addSubSubCategory = async (data) => {
     try {
       const response = await api.post('/add-subsubcategory', data);
@@ -125,7 +123,7 @@ export const getSubSubCategories = async () => {
       throw error;
     }
   };
-  
+
   export const updateSubSubCategory = async (id, data) => {
     try {
       const response = await api.put(`/update-subsubcategory/${id}`, data);
@@ -135,7 +133,7 @@ export const getSubSubCategories = async () => {
       throw error;
     }
   };
-  
+
   export const deleteSubSubCategory = async (id) => {
     try {
       const response = await api.delete(`/delete-subsubcategory/${id}`);
@@ -185,6 +183,190 @@ export const loginUser= async (email, password) => {
     return response.data;
   } catch (error) {
     console.error('API Error logging in:', error);
+    throw error;
+  }
+};
+
+// Case Study API
+export const addCaseStudy = async (data) => {
+  try {
+    const response = await api.post('/add-casestudy', data, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('API Error adding case study:', error.response || error);
+    throw error;
+  }
+};
+
+export const getCaseStudies = async () => {
+  try {
+    const response = await api.get('/case-studies');
+    return response.data;
+  } catch (error) {
+    console.error('API Error fetching case studies:', error);
+    throw error;
+  }
+};
+
+export const getCaseStudyById = async (id) => {
+  try {
+    const response = await api.get(`/case-studies/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('API Error fetching case study by ID:', error);
+    throw error;
+  }
+};
+
+export const updateCaseStudy = async (id, data) => {
+  try {
+    // For file uploads, change Content-Type to multipart/form-data
+    const response = await api.put(`/update-casestudy/${id}`, data, {
+      headers: {
+        'Content-Type': 'multipart/form-data',
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('API Error updating case study:', error.response || error);
+    throw error;
+  }
+};
+
+export const deleteCaseStudy = async (id) => {
+  try {
+    const response = await api.delete(`/delete-casestudy/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('API Error deleting case study:', error.response || error);
+    throw error;
+  }
+};
+
+export const uploadSectionImage = async (imageData) => {
+  try {
+    const response = await api.post('/upload-section-image', imageData, {
+      headers: {
+        'Content-Type': 'multipart/form-data', // Important for file uploads
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('Error uploading section image:', error);
+    throw error;
+  }
+};
+
+// NEW FAQ API FUNCTIONS
+export const addFAQ = async (data) => {
+  try {
+    const response = await api.post('/add-faq', data);
+    return response.data;
+  } catch (error) {
+    console.error('API Error adding FAQ:', error.response?.data || error);
+    throw error;
+  }
+};
+
+export const getFAQs = async () => {
+  try {
+    const response = await api.get('/faqs');
+    return response.data;
+  } catch (error) {
+    console.error('API Error fetching FAQs:', error);
+    throw error;
+  }
+};
+
+export const getFAQById = async (id) => {
+  try {
+    const response = await api.get(`/faqs/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('API Error fetching FAQ by ID:', error);
+    throw error;
+  }
+};
+
+export const updateFAQ = async (id, data) => {
+  try {
+    const response = await api.put(`/update-faq/${id}`, data);
+    return response.data;
+  } catch (error) {
+    console.error('API Error updating FAQ:', error.response?.data || error);
+    throw error;
+  }
+};
+
+export const deleteFAQ = async (id) => {
+  try {
+    const response = await api.delete(`/delete-faq/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('API Error deleting FAQ:', error.response?.data || error);
+    throw error;
+  }
+};
+
+// NEW BLOG API FUNCTIONS
+export const addBlog = async (data) => {
+  try {
+    const response = await api.post('/add-blog', data, {
+      headers: {
+        'Content-Type': 'multipart/form-data', // Important for file uploads
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('API Error adding blog:', error.response?.data || error);
+    throw error;
+  }
+};
+
+export const getBlogs = async () => {
+  try {
+    const response = await api.get('/blogs');
+    return response.data;
+  } catch (error) {
+    console.error('API Error fetching blogs:', error);
+    throw error;
+  }
+};
+
+export const getBlogById = async (id) => {
+  try {
+    const response = await api.get(`/blogs/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('API Error fetching blog by ID:', error);
+    throw error;
+  }
+};
+
+export const updateBlog = async (id, data) => {
+  try {
+    const response = await api.put(`/update-blog/${id}`, data, {
+      headers: {
+        'Content-Type': 'multipart/form-data', // Important for file uploads
+      },
+    });
+    return response.data;
+  } catch (error) {
+    console.error('API Error updating blog:', error.response?.data || error);
+    throw error;
+  }
+};
+
+export const deleteBlog = async (id) => {
+  try {
+    const response = await api.delete(`/delete-blog/${id}`);
+    return response.data;
+  } catch (error) {
+    console.error('API Error deleting blog:', error.response?.data || error);
     throw error;
   }
 };

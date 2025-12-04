@@ -1258,7 +1258,7 @@ All JavaScript fuctions Start
 			// datepicker function by = dbootstrap-datepicker.js
 			datepicker_function(),
 			// Category slider function by = swiper-bundle.min.js
-			category_5_slider(),
+			// category_5_slider(), // Commented out to prevent duplicate initialization
 			// view map sidebar function by = custom.js
 			view_map_sidebar(),
 			//  Radius Range Slider function by = bootstrap-slider.min.js ========================== //

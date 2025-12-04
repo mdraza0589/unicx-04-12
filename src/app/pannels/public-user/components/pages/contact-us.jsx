@@ -1,6 +1,18 @@
+import { useLocation } from "react-router-dom";
+import { setBanner, showBanner } from "../../../../../globals/banner-data";
+import InnerPageBanner from "../../../../common/inner-page-banner";
+// import InnerPageBanner from "../app/common/inner-page-banner";
+// import { showBanner, setBanner } from "../globals/banner-data";
 function ContactUsPage() {
+    const currentpath = useLocation().pathname;
     return (
         <>
+            {
+                <InnerPageBanner
+                    _data={{ title: "Contact Us", crumb: "Contact Us" }}
+                    bgImagePath="images/contact-us/Header.webp"
+                />
+            }
             <div className="section-full twm-contact-one">
                 <div className="section-content">
                     <div className="container">
@@ -56,19 +68,19 @@ function ContactUsPage() {
                                                 <div className="c-info-column">
                                                     <div className="c-info-icon"><i className=" fas fa-map-marker-alt" /></div>
                                                     <h3 className="twm-title">In the bay area?</h3>
-                                                    <p>1363-1385 Sunset Blvd Los Angeles, CA 90026, USA</p>
+                                                    <p>702, 7th Floor, Shagun Arcade, AB Road, Vijay Nagar Square, Indore, Madhya Pradesh 452010 </p>
                                                 </div>
                                                 <div className="c-info-column">
                                                     <div className="c-info-icon custome-size"><i className="fas fa-mobile-alt" /></div>
                                                     <h3 className="twm-title">Feel free to contact us</h3>
-                                                    <p><a href="tel:+216-761-8331">+2 900 234 4241</a></p>
-                                                    <p><a href="tel:+216-761-8331">+2 900 234 3219</a></p>
+                                                    <p><a href="tel:+216-761-8331">+91 - 9993993909</a></p>
+                                                    <p><a href="tel:+216-761-8331">+91 - 9009980049</a></p>
                                                 </div>
                                                 <div className="c-info-column">
                                                     <div className="c-info-icon"><i className="fas fa-envelope" /></div>
                                                     <h3 className="twm-title">Support</h3>
-                                                    <p>infohelp@gmail.com</p>
-                                                    <p>support12@gmail.com</p>
+                                                    <p>hello@unicx.in</p>
+                                                    {/* <p>support12@gmail.com</p> */}
                                                 </div>
                                             </div>
                                         </div>
@@ -82,7 +94,7 @@ function ContactUsPage() {
             <div className="gmap-outline">
                 <div className="google-map">
                     <div style={{ width: '100%' }}>
-                        <iframe height={460} src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d3304.8534521658976!2d-118.2533646842856!3d34.073270780600225!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x80c2c6fd9829c6f3%3A0x6ecd11bcf4b0c23a!2s1363%20Sunset%20Blvd%2C%20Los%20Angeles%2C%20CA%2090026%2C%20USA!5e0!3m2!1sen!2sin!4v1620815366832!5m2!1sen!2sin" />
+                        <iframe height={460} src="https://www.google.com/maps/embed?pb=!1m14!1m8!1m3!1d229.96484999747514!2d75.89568097207088!3d22.749135922483536!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x6c2da4f0072a7f31%3A0xda581b582d64470f!2sUniConsultX%20Solutions%20Pvt.%20Ltd.%20%7C%20Top%20Legal%20-%20Services%20%7C%20Trademark%20Registration%2C%20Copyright%2C%20Logo%20Registration%2C%20Brand%20Security!5e0!3m2!1sen!2sin!4v1751261863913!5m2!1sen!2sin"></iframe>
                     </div>
                 </div>
             </div>
@@ -91,3 +103,4 @@ function ContactUsPage() {
 }
 
 export default ContactUsPage;
+

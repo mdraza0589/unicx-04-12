@@ -39,17 +39,44 @@ export const publicUser = {
         DETAIL2: "/emp-detail/2"
     },
     pages: {
-        ABOUT:          "/about-us",
-        PRICING:        "/pricing",
-        ERROR404:       "/error404",
-        FAQ:            "/faq",
-        CONTACT:        "/contact-us",
-        MAINTENANCE:    "/under-maintenance",
-        COMING:         "/coming-soon",
-        LOGIN:          "/login",
-        AFTER_LOGIN:    "/after-login",
-        ICONS:          "/icons"
+        ABOUT: "/about-us",
+        PRICING: "/pricing",
+        ERROR404: "/error404",
+        FAQ: "/faq",
+        CONTACT: "/contact-us",
+        MAINTENANCE: "/under-maintenance",
+        COMING: "/coming-soon",
+        LOGIN: "/login",
+        AFTER_LOGIN: "/after-login",
+        ICONS: "/icons",
+        TestPage1: "/LLPRegistrationPage",
+        TestPage2: "/LLPRegistrationPage2",
+        TestPage3: "/LLPRegistrationPage3",
+        TestPage4: "/LLPRegistrationPage4",
+        TestPage5: "/LLPRegistrationPage5",
     },
+    calculator: {
+        CALCULATOR_ALL: '/first',
+        GSTCalculator: "/gst-calc",
+        ITRCalculator: "/itr-calc",
+        EPFCalculator: "/epf-calc",
+        NPSCalculator: "/nps-calc",
+        HRACalculator: "/hra-calc",
+        SIPCalculator: "/sip-calc",
+        GratuityCalculator: "/gratuity-calc",
+        RetirementCalculator: "/retirement-calc",
+        RDCalculator: "/rd-calc",
+        SimpleInterestCalculator: "/simple-interest-calc",
+        TDSCalculator: "/tds-calc",
+        PPFCalculator: "/ppf-calc",
+        MutualFundCalculator: "/mutual-fund-calc",
+        EMICalculator: "/emi-calc",
+        FDCalculator: "/fd-calc",
+        HomeEMICalculator: "/home-loan-calc",
+        LumpsumCalculator: "/lumpsum-calc",
+        BusinessCalculator: "/business-calc",
+    },
+
     candidate: {
         GRID: "/can-grid",
         LIST: "/can-list",
@@ -62,34 +89,38 @@ export const publicUser = {
         GRID3: "/blog-grid/3",
         LIST: "/blog-list",
         DETAIL: "/blog-detail"
+    },
+    caseStudy: {
+        LIST: '/case-list',
+        DETAIL: "/case-study-details"
     }
 }
 
 export const candidate = {
-    INITIAL:        "/",
-    DASHBOARD:      "/dashboard",
-    PROFILE:        "/profile",
-    APPLIED_JOBS:   "/applied-jobs",
-    RESUME:         "/my-resume",
-    SAVED_JOBS:     "/saved-jobs",
-    CV_MANAGER:     "/cv-manager",
-    ALERTS:         "/job-alerts",
-    CHANGE_PASSWORD:"/change-password",
-    CHAT:           "/chat"
+    INITIAL: "/",
+    DASHBOARD: "/dashboard",
+    PROFILE: "/profile",
+    APPLIED_JOBS: "/applied-jobs",
+    RESUME: "/my-resume",
+    SAVED_JOBS: "/saved-jobs",
+    CV_MANAGER: "/cv-manager",
+    ALERTS: "/job-alerts",
+    CHANGE_PASSWORD: "/change-password",
+    CHAT: "/chat"
 }
 
 export const employer = {
-    INITIAL:        "/",
-    DASHBOARD:      "/dashboard",
-    PROFILE:        "/profile",
-    POST_A_JOB:     "/post-a-job",
-    MANAGE_JOBS:    "/manage-jobs",
-    CANDIDATES:     "/candidates-list",
-    BOOKMARKS:      "/bookmarked-resumes",
-    PACKAGES:       "/packages",
-    MESSAGES1:      "/messages-style-1",
-    MESSAGES2:      "/messages-style-2",
-    RESUME_ALERTS:  "/resume-alerts"
+    INITIAL: "/",
+    DASHBOARD: "/dashboard",
+    PROFILE: "/profile",
+    POST_A_JOB: "/post-a-job",
+    MANAGE_JOBS: "/manage-jobs",
+    CANDIDATES: "/candidates-list",
+    BOOKMARKS: "/bookmarked-resumes",
+    PACKAGES: "/packages",
+    MESSAGES1: "/messages-style-1",
+    MESSAGES2: "/messages-style-2",
+    RESUME_ALERTS: "/resume-alerts"
 }
 
 export function pubRoute(_route) {
@@ -103,3 +134,5 @@ export function empRoute(_route) {
 export function canRoute(_route) {
     return base.CANDIDATE_PRE + _route;
 }
+
+

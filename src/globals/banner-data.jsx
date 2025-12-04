@@ -50,8 +50,8 @@ export const banner = {
         },
         pages: {
             about: {
-                title: "About Us",
-                crumb: "About Us"
+                // title: "About Us",
+                // crumb: "About Us"
             },
             pricing: {
                 title: "Pricing Packages",
@@ -247,3 +247,4 @@ export function setBanner(currentpath) {
         }
     }
 }
+

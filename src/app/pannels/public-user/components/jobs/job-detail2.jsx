@@ -128,10 +128,10 @@ function JobDetail2Page() {
                                             </li>
                                         </ul>
 
-                                        <SectionShareProfile />
+                                        {/* <SectionShareProfile />
                                         <SectionJobLocation />
                                         <SectionOfficePhotos2 />
-                                        <SectionOfficeVideo2 />
+                                        <SectionOfficeVideo2 /> */}
 
                                     </div>
                                 </div>
@@ -143,9 +143,9 @@ function JobDetail2Page() {
             {/* Job Detail V.2 END */}
 
             {/* Related Jobs START */}
-            <div className="section-full p-t120 p-b90 site-bg-light-purple twm-related-jobs-carousel-wrap">
+            {/* <div className="section-full p-t120 p-b90 site-bg-light-purple twm-related-jobs-carousel-wrap">
                 <SectionRelatedJobs />
-            </div>
+            </div> */}
             {/* Related Jobs END */}
 
             <ApplyJobPopup />

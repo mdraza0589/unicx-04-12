@@ -48,3 +48,4 @@ function CandidateDetail1Page() {
 }
 
 export default CandidateDetail1Page;
+

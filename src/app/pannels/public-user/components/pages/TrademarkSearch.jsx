@@ -1,10 +1,10 @@
 // TrademarkSearch.jsx
 // eslint-disable-next-line no-unused-vars
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import './TrademarkSearch.css'; // Import external CSS
 
 const TrademarkSearch = () => {
-  // Existing states
+  // State variables
   const [searchTerm, setSearchTerm] = useState('');
   const [classDetailInput, setClassDetailInput] = useState('');
   const [selectedClassNumber, setSelectedClassNumber] = useState('');
@@ -13,16 +13,19 @@ const TrademarkSearch = () => {
   const [error, setError] = useState(null);
   const [message, setMessage] = useState('');
   const [relevantClasses, setRelevantClasses] = useState([]);
-
-  // New states for class detail search
   const [classDetailSearchTerm, setClassDetailSearchTerm] = useState('');
   const [classDetailResults, setClassDetailResults] = useState([]);
   const [showClassDetailSearch, setShowClassDetailSearch] = useState(false);
-
-  // New states for brand search pagination
   const [brandSearchCurrentPage, setBrandSearchCurrentPage] = useState(1);
   const [totalBrandResults, setTotalBrandResults] = useState(0);
   const brandSearchLimit = 10; // Results per page for brand search
+
+  // Refs for input fields to manage focus
+  const brandSearchInputRef = useRef(null);
+  const classDetailSearchInputRef = useRef(null);
+
+  // Track the active input to restore focus
+  const activeInputRef = useRef(null);
 
   // Debounce hook
   const useDebounce = (value, delay) => {
@@ -38,8 +41,8 @@ const TrademarkSearch = () => {
     return debouncedValue;
   };
 
-  const debouncedSearchTerm = useDebounce(searchTerm, 500);
-  const debouncedClassDetailSearchTerm = useDebounce(classDetailSearchTerm, 500);
+  const debouncedSearchTerm = useDebounce(searchTerm, 2000);
+  const debouncedClassDetailSearchTerm = useDebounce(classDetailSearchTerm, 2000);
 
   // Clean class detail text
   const cleanDetailText = (text) => {
@@ -52,8 +55,19 @@ const TrademarkSearch = () => {
     return string.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   };
 
+  // Restore focus to the active input with a slight delay to ensure DOM updates are complete
+  const restoreFocus = useCallback(() => {
+    setTimeout(() => {
+      if (activeInputRef.current === 'brand' && brandSearchInputRef.current) {
+        brandSearchInputRef.current.focus();
+      } else if (activeInputRef.current === 'classDetail' && classDetailSearchInputRef.current) {
+        classDetailSearchInputRef.current.focus();
+      }
+    }, 0); // Zero delay ensures it runs after current render cycle
+  }, []);
+
   // Fetch trademarks (Brand Search)
-  useEffect(() => {
+  const fetchTrademarks = useCallback(async () => {
     if (!showClassDetailSearch) {
       const hasSearchTerm = debouncedSearchTerm.trim() !== '';
       const hasClassSelected = selectedClassNumber !== '';
@@ -64,214 +78,216 @@ const TrademarkSearch = () => {
         setRelevantClasses([]);
         setClassDetailInput('');
         setTotalBrandResults(0);
-        // setBrandSearchCurrentPage(1); // Already reset by input change handlers
         return;
       }
 
-      const fetchTrademarks = async () => {
-        setLoading(true);
-        setError(null);
-        setMessage('');
+      setLoading(true);
+      setError(null);
+      setMessage('');
 
-        try {
-          const apiKey = 'tp0eNVXO.dhrUDasfjG2f6jD0ufk5em1wJayTPgTp';
-          const baseUrl = 'https://api.binbash.ai/api/v2/trademarks/';
-          const params = new URLSearchParams({
-            status: 'Registered',
-            limit: brandSearchLimit,
-            offset: (brandSearchCurrentPage - 1) * brandSearchLimit,
-          });
+      try {
+        const apiKey = 'tp0eNVXO.dhrUDasfjG2f6jD0ufk5em1wJayTPgTp';
+        const baseUrl = 'https://api.binbash.ai/api/v2/trademarks/';
+        const params = new URLSearchParams({
+          status: 'Registered',
+          limit: brandSearchLimit,
+          offset: (brandSearchCurrentPage - 1) * brandSearchLimit,
+        });
 
-          if (hasSearchTerm) {
-            params.append('word_mark', debouncedSearchTerm);
-          }
+        if (hasSearchTerm) {
+          params.append('word_mark', debouncedSearchTerm);
+        }
 
-          if (hasClassSelected) {
-            params.append('class_number', selectedClassNumber);
-          }
+        if (hasClassSelected) {
+          params.append('class_number', selectedClassNumber);
+        }
 
-          const url = `${baseUrl}?${params.toString()}`;
-          const response = await fetch(url, {
-            method: 'GET',
-            headers: {
-              'Authorization': `Api-Key ${apiKey}`,
-              'Accept': 'application/json'
-            }
-          });
+        const url = `${baseUrl}?${params.toString()}`;
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Api-Key ${apiKey}`,
+            'Accept': 'application/json',
+          },
+        });
 
-          if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(`API error: ${response.status} - ${errorData.detail || errorData.message || 'Unknown error'}`);
-          }
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(`API error: ${response.status} - ${errorData.detail || errorData.message || 'Unknown error'}`);
+        }
 
-          const data = await response.json();
-          const results = Array.isArray(data.results) ? data.results : [];
-          setTrademarks(results);
-          setTotalBrandResults(data.count || 0);
+        const data = await response.json();
+        const results = Array.isArray(data.results) ? data.results : [];
+        setTrademarks(results);
+        setTotalBrandResults(data.count || 0);
 
-          if (results.length > 0) {
-            if (hasSearchTerm && !hasClassSelected) {
-              const classesFound = results.reduce((acc, item) => {
-                if (item.class_number) {
-                  const detail = cleanDetailText(item.class_detail);
-                  if (!acc[item.class_number]) {
-                    acc[item.class_number] = {
-                      number: item.class_number,
-                      details: new Set()
-                    };
-                  }
-                  if (detail) {
-                    acc[item.class_number].details.add(detail);
-                  }
+        if (results.length > 0) {
+          if (hasSearchTerm && !hasClassSelected) {
+            const classesFound = results.reduce((acc, item) => {
+              if (item.class_number) {
+                const detail = cleanDetailText(item.class_detail);
+                if (!acc[item.class_number]) {
+                  acc[item.class_number] = {
+                    number: item.class_number,
+                    details: new Set(),
+                  };
                 }
-                return acc;
-              }, {});
-
-              const sortedClasses = Object.values(classesFound).sort((a, b) => parseInt(a.number, 10) - parseInt(b.number, 10));
-              setRelevantClasses(sortedClasses);
-
-              if (sortedClasses.length > 0) {
-                const classNumbersList = sortedClasses.map(c => c.number).join(', ');
-                setMessage(`Found results for "${debouncedSearchTerm}" in Class(es): ${classNumbersList}. Select a class from the dropdown to filter.`);
-                const allDetails = sortedClasses.flatMap(c => Array.from(c.details));
-                const detailSummary = allDetails.slice(0, 3).join('; ') + (allDetails.length > 3 ? '...' : '');
-                setClassDetailInput(detailSummary);
-              } else {
-                setRelevantClasses([]);
-                setClassDetailInput('');
-                setMessage(`Found results for "${debouncedSearchTerm}" but no specific class details available.`);
+                if (detail) {
+                  acc[item.class_number].details.add(detail);
+                }
               }
-            } else if (hasSearchTerm && hasClassSelected) {
-              setMessage(`Showing results for "${debouncedSearchTerm}" in Class ${selectedClassNumber}.`);
-            } else if (!hasSearchTerm && hasClassSelected) {
-              setMessage(`Showing results in Class ${selectedClassNumber}.`);
+              return acc;
+            }, {});
+
+            const sortedClasses = Object.values(classesFound).sort((a, b) => parseInt(a.number, 10) - parseInt(b.number, 10));
+            setRelevantClasses(sortedClasses);
+
+            if (sortedClasses.length > 0) {
+              const classNumbersList = sortedClasses.map(c => c.number).join(', ');
+              setMessage(`Found results for "${debouncedSearchTerm}" in Class(es): ${classNumbersList}. Select a class from the dropdown to filter.`);
+              const allDetails = sortedClasses.flatMap(c => Array.from(c.details));
+              const detailSummary = allDetails.slice(0, 3).join('; ') + (allDetails.length > 3 ? '...' : '');
+              setClassDetailInput(detailSummary);
+            } else {
               setRelevantClasses([]);
               setClassDetailInput('');
+              setMessage(`Found results for "${debouncedSearchTerm}" but no specific class details available.`);
             }
-          } else {
-            setMessage('No trademarks found matching your criteria.');
+          } else if (hasSearchTerm && hasClassSelected) {
+            setMessage(`Showing results for "${debouncedSearchTerm}" in Class ${selectedClassNumber}.`);
+          } else if (!hasSearchTerm && hasClassSelected) {
+            setMessage(`Showing results in Class ${selectedClassNumber}.`);
             setRelevantClasses([]);
             setClassDetailInput('');
           }
-        } catch (err) {
-          console.error('Search error:', err);
-          setError(err.message || 'Failed to fetch trademark data');
-          setTrademarks([]);
-          setTotalBrandResults(0);
-          setMessage('');
+        } else {
+          setMessage('No trademarks found matching your criteria.');
           setRelevantClasses([]);
           setClassDetailInput('');
-        } finally {
-          setLoading(false);
         }
-      };
-
-      fetchTrademarks();
+      } catch (err) {
+        console.error('Search error:', err);
+        setError(err.message || 'Failed to fetch trademark data');
+        setTrademarks([]);
+        setTotalBrandResults(0);
+        setMessage('');
+        setRelevantClasses([]);
+        setClassDetailInput('');
+      } finally {
+        setLoading(false);
+        restoreFocus(); // Restore focus after search completes
+      }
     }
-  }, [debouncedSearchTerm, selectedClassNumber, showClassDetailSearch, brandSearchCurrentPage, brandSearchLimit]);
+  }, [debouncedSearchTerm, selectedClassNumber, showClassDetailSearch, brandSearchCurrentPage, brandSearchLimit, restoreFocus]);
 
   // Fetch Class Details (Class Detail Search)
-  useEffect(() => {
+  const fetchClassDetails = useCallback(async () => {
     if (showClassDetailSearch && debouncedClassDetailSearchTerm.trim() !== '') {
-      const fetchClassDetails = async () => {
-        setLoading(true);
-        setError(null);
-        setMessage('');
+      setLoading(true);
+      setError(null);
+      setMessage('');
 
-        try {
-          const apiKey = 'tp0eNVXO.dhrUDasfjG2f6jD0ufk5em1wJayTPgTp';
-          const baseUrl = 'https://api.binbash.ai/api/v2/trademarks/';
+      try {
+        const apiKey = 'tp0eNVXO.dhrUDasfjG2f6jD0ufk5em1wJayTPgTp';
+        const baseUrl = 'https://api.binbash.ai/api/v2/trademarks/';
+        const params = new URLSearchParams({
+          status: 'Registered',
+          limit: 100,
+          offset: 0,
+          word_mark: '*',
+          class_detail: debouncedClassDetailSearchTerm,
+        });
 
-          const params = new URLSearchParams({
-            status: 'Registered',
-            limit: 100, // Increased limit for more comprehensive results
-            offset: 0,
-            word_mark: '*',
-            class_detail: debouncedClassDetailSearchTerm
-          });
+        const url = `${baseUrl}?${params.toString()}`;
+        const response = await fetch(url, {
+          method: 'GET',
+          headers: {
+            'Authorization': `Api-Key ${apiKey}`,
+            'Accept': 'application/json',
+          },
+        });
 
-          const url = `${baseUrl}?${params.toString()}`;
-          const response = await fetch(url, {
-            method: 'GET',
-            headers: {
-              'Authorization': `Api-Key ${apiKey}`,
-              'Accept': 'application/json'
-            }
-          });
-
-          if (!response.ok) {
-            const errorData = await response.json();
-            throw new Error(`API error: ${response.status} - ${errorData.detail || errorData.message || 'Unknown error'}`);
-          }
-
-          const data = await response.json();
-          const results = Array.isArray(data.results) ? data.results : [];
-
-          const classDetailsMap = results.reduce((acc, item) => {
-            if (item.class_number && item.class_detail) {
-              const cleanedDetail = cleanDetailText(item.class_detail);
-              const matchingLines = cleanedDetail.split(';')
-                .map(line => line.trim())
-                .filter(line => line.toLowerCase().includes(debouncedClassDetailSearchTerm.toLowerCase()));
-
-              if (matchingLines.length > 0) {
-                if (!acc[item.class_number]) {
-                  acc[item.class_number] = new Set();
-                }
-                matchingLines.forEach(line => acc[item.class_number].add(line));
-              }
-            }
-            return acc;
-          }, {});
-
-          const classDetailsResultsArray = Object.entries(classDetailsMap).map(([number, details]) => ({
-            number,
-            details: Array.from(details)
-          })).sort((a, b) => parseInt(a.number, 10) - parseInt(b.number, 10));
-
-          setClassDetailResults(classDetailsResultsArray);
-          if (classDetailsResultsArray.length > 0) {
-            setMessage(`Found ${classDetailsResultsArray.length} class(es) containing "${debouncedClassDetailSearchTerm}"`);
-          } else {
-            setMessage(`No class details found containing "${debouncedClassDetailSearchTerm}".`);
-          }
-
-        } catch (err) {
-          console.error('Class detail search error:', err);
-          setError(err.message || 'Failed to fetch class details');
-          setClassDetailResults([]);
-          setMessage('');
-        } finally {
-          setLoading(false);
+        if (!response.ok) {
+          const errorData = await response.json();
+          throw new Error(`API error: ${response.status} - ${errorData.detail || errorData.message || 'Unknown error'}`);
         }
-      };
 
-      fetchClassDetails();
+        const data = await response.json();
+        const results = Array.isArray(data.results) ? data.results : [];
+
+        const classDetailsMap = results.reduce((acc, item) => {
+          if (item.class_number && item.class_detail) {
+            const cleanedDetail = cleanDetailText(item.class_detail);
+            const matchingLines = cleanedDetail
+              .split(';')
+              .map(line => line.trim())
+              .filter(line => line.toLowerCase().includes(debouncedClassDetailSearchTerm.toLowerCase()));
+
+            if (matchingLines.length > 0) {
+              if (!acc[item.class_number]) {
+                acc[item.class_number] = new Set();
+              }
+              matchingLines.forEach(line => acc[item.class_number].add(line));
+            }
+          }
+          return acc;
+        }, {});
+
+        const classDetailsResultsArray = Object.entries(classDetailsMap)
+          .map(([number, details]) => ({
+            number,
+            details: Array.from(details),
+          }))
+          .sort((a, b) => parseInt(a.number, 10) - parseInt(b.number, 10));
+
+        setClassDetailResults(classDetailsResultsArray);
+        if (classDetailsResultsArray.length > 0) {
+          setMessage(`Found ${classDetailsResultsArray.length} class(es) containing "${debouncedClassDetailSearchTerm}"`);
+        } else {
+          setMessage(`No class details found containing "${debouncedClassDetailSearchTerm}".`);
+        }
+      } catch (err) {
+        console.error('Class detail search error:', err);
+        setError(err.message || 'Failed to fetch class details');
+        setClassDetailResults([]);
+        setMessage('');
+      } finally {
+        setLoading(false);
+        restoreFocus(); // Restore focus after search completes
+      }
     } else if (showClassDetailSearch) {
       setClassDetailResults([]);
       setMessage('');
       if (debouncedClassDetailSearchTerm.trim() === '') {
         setMessage('Enter class details to search.');
       }
+      restoreFocus(); // Restore focus even if no search is performed
     }
-  }, [debouncedClassDetailSearchTerm, showClassDetailSearch]);
+  }, [debouncedClassDetailSearchTerm, showClassDetailSearch, restoreFocus]);
 
+  // Run fetch effects
+  useEffect(() => {
+    fetchTrademarks();
+  }, [fetchTrademarks]);
+
+  useEffect(() => {
+    fetchClassDetails();
+  }, [fetchClassDetails]);
 
   // Handlers
   const handleInputChange = (e) => {
     setSearchTerm(e.target.value);
     setClassDetailInput('');
-    // setSelectedClassNumber(''); // Keep class number if user is refining search term for a class
     setRelevantClasses([]);
     setShowClassDetailSearch(false);
-    setBrandSearchCurrentPage(1); // Reset pagination
+    setBrandSearchCurrentPage(1);
     setTotalBrandResults(0);
+    activeInputRef.current = 'brand'; // Track brand input as active
+    restoreFocus(); // Ensure focus stays on input
   };
 
   const handleClassDetailInputChange = (e) => {
     setClassDetailInput(e.target.value);
-    // This input is now mostly read-only when populated by search,
-    // but if it were to be user-editable for filtering, this handler is here.
   };
 
   const handleClassNumberChange = (e) => {
@@ -279,50 +295,55 @@ const TrademarkSearch = () => {
     setClassDetailInput('');
     setRelevantClasses([]);
     setShowClassDetailSearch(false);
-    setBrandSearchCurrentPage(1); // Reset pagination
+    setBrandSearchCurrentPage(1);
     setTotalBrandResults(0);
+    activeInputRef.current = 'brand'; // Focus on brand input after class selection
+    restoreFocus();
   };
 
   const handleClassDetailSearchChange = (e) => {
     setClassDetailSearchTerm(e.target.value);
-    // setShowClassDetailSearch(true); // Already true if this input is visible
+    activeInputRef.current = 'classDetail'; // Track class detail input as active
+    restoreFocus(); // Ensure focus stays on input
   };
 
   const toggleSearchMode = (mode) => {
     setShowClassDetailSearch(mode);
-    // Reset states relevant to the other mode or common states
     setSearchTerm('');
     setSelectedClassNumber('');
     setTrademarks([]);
     setRelevantClasses([]);
     setClassDetailInput('');
-    
     setClassDetailSearchTerm('');
     setClassDetailResults([]);
-    
     setMessage('');
     setError(null);
     setBrandSearchCurrentPage(1);
     setTotalBrandResults(0);
+    activeInputRef.current = mode ? 'classDetail' : 'brand'; // Set active input based on mode
+    restoreFocus(); // Focus the appropriate input after mode switch
   };
-  
+
   const handleClassDetailResultClick = (classNumber) => {
-    setShowClassDetailSearch(false); // Switch to brand search mode
-    setSelectedClassNumber(classNumber); // Pre-select the class
-    setSearchTerm(''); // Clear brand search term, or you could set it to classDetailSearchTerm
-    setClassDetailSearchTerm(''); // Clear class detail search term
-    setClassDetailResults([]); // Clear class detail results
-    setTrademarks([]); // Clear current trademarks
+    setShowClassDetailSearch(false);
+    setSelectedClassNumber(classNumber);
+    setSearchTerm('');
+    setClassDetailSearchTerm('');
+    setClassDetailResults([]);
+    setTrademarks([]);
     setRelevantClasses([]);
     setClassDetailInput('');
-    setBrandSearchCurrentPage(1); // Reset pagination for the new search
+    setBrandSearchCurrentPage(1);
     setMessage('');
     setError(null);
-    // The useEffect for brand search will now trigger with the selectedClassNumber
+    activeInputRef.current = 'brand'; // Focus on brand input after clicking class
+    restoreFocus();
   };
 
   const handleBrandPageChange = (newPage) => {
     setBrandSearchCurrentPage(newPage);
+    activeInputRef.current = 'brand'; // Keep focus on brand input after pagination
+    restoreFocus();
   };
 
   // Class number options
@@ -369,6 +390,7 @@ const TrademarkSearch = () => {
                     onChange={handleInputChange}
                     className="search-input"
                     disabled={loading}
+                    ref={brandSearchInputRef} // Attach ref
                   />
                   <button className="search-button" disabled={loading}>
                     <span>🔍</span>
@@ -386,7 +408,7 @@ const TrademarkSearch = () => {
                     value={classDetailInput}
                     onChange={handleClassDetailInputChange}
                     className="class-detail-input"
-                    disabled={loading || relevantClasses.length === 0} // More accurately disable if no relevant classes to show details from
+                    disabled={loading || relevantClasses.length === 0}
                     readOnly={relevantClasses.length > 0}
                   />
                   <select
@@ -435,6 +457,7 @@ const TrademarkSearch = () => {
                     onChange={handleClassDetailSearchChange}
                     className="search-input"
                     disabled={loading}
+                    ref={classDetailSearchInputRef} // Attach ref
                   />
                   <button className="search-button" disabled={loading}>
                     <span>🔍</span>
@@ -447,20 +470,20 @@ const TrademarkSearch = () => {
 
               {/* Class Detail Results (Sidebar) */}
               {!loading && !error && classDetailResults.length > 0 && debouncedClassDetailSearchTerm.trim() !== '' && (
-                <div className="class-detail-results"> {/* Ensure this class is styled appropriately if distinct from main content one */}
+                <div className="class-detail-results">
                   <div className="label">Matching Classes (Summary):</div>
                   <ul>
                     {classDetailResults.map((cls, index) => (
                       <li key={index}>
-                        <strong>Class {cls.number}:</strong> {cls.details.slice(0,2).join('; ')}{cls.details.length > 2 ? '...' : ''}
+                        <strong>Class {cls.number}:</strong> {cls.details.slice(0, 2).join('; ')}{cls.details.length > 2 ? '...' : ''}
                       </li>
                     ))}
                   </ul>
                 </div>
               )}
-               {!loading && !error && classDetailResults.length === 0 && debouncedClassDetailSearchTerm.trim() !== '' && (
-                 <div className="info-message">No matching classes found in sidebar for "{debouncedClassDetailSearchTerm}".</div>
-               )}
+              {!loading && !error && classDetailResults.length === 0 && debouncedClassDetailSearchTerm.trim() !== '' && (
+                <div className="info-message">No matching classes found in sidebar for "{debouncedClassDetailSearchTerm}".</div>
+              )}
             </>
           )}
         </div>
@@ -491,32 +514,39 @@ const TrademarkSearch = () => {
                 <p>Error: {error}</p>
               </div>
             )}
-            {message && !loading && !error && ( // General message display
-                <div className="info-message"><p>{message}</p></div>
+            {message && !loading && !error && (
+              <div className="info-message">
+                <p>{message}</p>
+              </div>
             )}
 
             {!loading && !error && classDetailResults.length > 0 && debouncedClassDetailSearchTerm.trim() !== '' && (
-              <div className="class-detail-results"> {/* This is the main display for class detail results */}
-                {/* <div className="label">Matching Classes & Details:</div> // Already in H2 */}
+              <div className="class-detail-results">
                 <ul className="class-detail-list">
                   {classDetailResults.map((cls, index) => (
                     <li key={index} className="class-detail-item">
-                      <div 
-                        className="class-number clickable-class-number" // Added clickable class
+                      <div
+                        className="class-number clickable-class-number"
                         onClick={() => handleClassDetailResultClick(cls.number)}
                         title={`Search for brands in Class ${cls.number}`}
-                        style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }} // Basic styling for clickability
+                        style={{ cursor: 'pointer', color: 'blue', textDecoration: 'underline' }}
                       >
                         Class {cls.number}
                       </div>
                       <ul className="matching-details">
                         {cls.details.map((detail, i) => (
                           <li key={i} className="matching-detail">
-                            {debouncedClassDetailSearchTerm.trim() ? detail.split(new RegExp(`(${escapeRegExp(debouncedClassDetailSearchTerm)})`, 'gi')).map((part, j) => (
-                              part.toLowerCase() === debouncedClassDetailSearchTerm.toLowerCase() ?
-                                <mark key={j}>{part}</mark> :
-                                <span key={j}>{part}</span>
-                            )) : <span>{detail}</span>}
+                            {debouncedClassDetailSearchTerm.trim() ? (
+                              detail.split(new RegExp(`(${escapeRegExp(debouncedClassDetailSearchTerm)})`, 'gi')).map((part, j) => (
+                                part.toLowerCase() === debouncedClassDetailSearchTerm.toLowerCase() ? (
+                                  <mark key={j}>{part}</mark>
+                                ) : (
+                                  <span key={j}>{part}</span>
+                                )
+                              ))
+                            ) : (
+                              <span>{detail}</span>
+                            )}
                           </li>
                         ))}
                       </ul>
@@ -525,7 +555,7 @@ const TrademarkSearch = () => {
                 </ul>
               </div>
             )}
-            
+
             {!loading && !error && classDetailResults.length === 0 && debouncedClassDetailSearchTerm.trim() === '' && !message && (
               <div className="initial-message">
                 <p>Enter class details (e.g., "software", "clothing") to find relevant trademark classes.</p>
@@ -534,7 +564,7 @@ const TrademarkSearch = () => {
           </>
         ) : (
           <>
-            {/* Existing Brand Search Results */}
+            {/* Brand Search Results Header */}
             {(debouncedSearchTerm || selectedClassNumber || loading) && (
               <div className="search-header">
                 <h2 className="search-title">
@@ -627,9 +657,11 @@ const TrademarkSearch = () => {
                 )}
               </>
             )}
-            
+
             {!loading && !error && trademarks.length === 0 && !message && (debouncedSearchTerm || selectedClassNumber) && (
-                 <div className="no-results"><p>No trademarks found matching your criteria.</p></div>
+              <div className="no-results">
+                <p>No trademarks found matching your criteria.</p>
+              </div>
             )}
 
             {!loading && !error && trademarks.length === 0 && !debouncedSearchTerm && !selectedClassNumber && !message && (

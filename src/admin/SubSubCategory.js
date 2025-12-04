@@ -14,6 +14,7 @@ import {
   FaTh as DashboardIcon,
   FaLayerGroup as CategoryIcon,
   FaTags as SubCategoryIcon,
+    FaFileAlt as CaseStudyIcon,
   FaBoxes as SubSubCategoryIcon,
 } from 'react-icons/fa';
 import Sidebar from '../layouts/sidebar';
@@ -22,6 +23,7 @@ function SubSubCategory() {
   const [categoryId, setCategoryId] = useState('');
   const [subCategoryId, setSubCategoryId] = useState('');
   const [name, setName] = useState('');
+  const [templateKey, setTemplateKey] = useState('');
   const [subSubCategories, setSubSubCategories] = useState([]);
   const [categories, setCategories] = useState([]);
   const [subCategories, setSubCategories] = useState([]);
@@ -36,6 +38,8 @@ function SubSubCategory() {
     { path: '/admin/add-category', name: 'Add Category', icon: <CategoryIcon /> },
     { path: '/admin/add-subcategory', name: 'Add SubCategory', icon: <SubCategoryIcon /> },
     { path: '/admin/add-subsubcategory', name: 'Add SubSubCategory', icon: <SubSubCategoryIcon /> },
+    { path: '/admin/add-casestudy', name: 'Add Case Study', icon: <CaseStudyIcon /> }, // New menu item
+    
   ];
 
   const navigate = useNavigate();
@@ -117,13 +121,15 @@ function SubSubCategory() {
         res = await updateSubSubCategory(editId, {
           category_id: categoryId,
           subcategory_id: subCategoryId,
-          name
+          name,
+           templateKey,
         });
       } else {
         res = await addSubSubCategory({
           category_id: categoryId,
           subcategory_id: subCategoryId,
-          name
+          name,
+           templateKey,
         });
       }
       setMessage(res.message);
@@ -196,7 +202,7 @@ function SubSubCategory() {
         >
           <div className="container mt-5">
             <div className="row justify-content-center">
-              <div className="col-lg-10 col-xl-8">
+              <div className="col-lg-10 col-xl-12">
                 <h2 className="mb-4 mt-5 text-center">
                   {editId ? 'Update Sub-Sub-Category' : 'Add New Sub-Sub-Category'}
                 </h2>
@@ -235,6 +241,27 @@ function SubSubCategory() {
                         ))}
                       </select>
                     </div>
+
+                        <div className="col-md-4">
+                        <label htmlFor="templateKey" className="form-label">Template</label>
+                        <select
+                          id="templateKey"
+                          className="form-select"
+                          value={templateKey}
+                          onChange={(e) => setTemplateKey(e.target.value)}
+                          required
+                        >
+                          <option value="">Select Template</option>
+                          <option value="llp_page1">  Page 1</option>
+                          <option value="llp_page2">  Page 2</option>
+                          <option value="llp_page3">  Page 3</option>
+                          <option value="llp_page4">  Page 4</option>
+                          <option value="llp_page5">  Page 5</option>
+                          {/* Add more templates here as needed */}
+                        </select>
+                      </div>
+
+
 
                     <div className="col-md-4">
                       <label htmlFor="name" className="form-label">Name</label>
@@ -293,6 +320,7 @@ function SubSubCategory() {
                               <th>Category</th>
                               <th>Subcategory</th>
                               <th>Name</th>
+                              <th>TemplateKey</th>
                               <th>Actions</th>
                             </tr>
                           </thead>
@@ -303,6 +331,7 @@ function SubSubCategory() {
                                 <td>{item.category_name}</td>
                                 <td>{item.subcategory_name}</td>
                                 <td>{item.name}</td>
+                                <td>{item.templateKey}</td>
                                 <td>
                                   <div className="d-flex flex-wrap gap-2">
                                     <button

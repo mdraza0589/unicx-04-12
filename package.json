@@ -1,5 +1,5 @@
 {
-  "name": "jobzilla",
+  "name": "unicx",
   "version": "0.1.0",
   "private": true,
   "dependencies": {
@@ -20,10 +20,14 @@
     "express-fileupload": "^1.5.1",
     "express-session": "^1.18.1",
     "framer-motion": "^12.10.3",
+    "jquery": "^3.7.1",
     "jsonwebtoken": "^9.0.2",
+    "lucide-react": "^0.536.0",
     "mysql": "^2.18.1",
     "mysql2": "^3.14.1",
     "node-fetch": "^2.7.0",
+    "nodemon": "^3.1.10",
+    "owl.carousel": "^2.3.4",
     "quill": "^2.0.3",
     "react": "^18.3.1",
     "react-bootstrap": "^2.10.9",
@@ -37,6 +41,7 @@
     "react-scripts": "^5.0.1",
     "react-toastify": "^11.0.5",
     "routes": "^2.1.0",
+    "swiper": "^11.2.10",
     "web-vitals": "^2.1.4"
   },
   "scripts": {

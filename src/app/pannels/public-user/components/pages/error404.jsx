@@ -11,7 +11,7 @@ function Error404Page() {
                         <div className="row">
                             <div className="col-lg-6 col-md-12">
                                 <div className="twm-error-image">
-                                    <JobZImage src="images/error-404.png" alt="#" />
+                                    <JobZImage src="images/error-404-new.png" alt="#" />
                                 </div>
                             </div>
                             <div className="col-lg-6 col-md-12">
@@ -32,3 +32,4 @@ function Error404Page() {
 }
 
 export default Error404Page;
+

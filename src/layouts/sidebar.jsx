@@ -47,6 +47,21 @@ function Sidebar() {
             </NavLink>
           </li>
           <li className="nav-item">
+            <NavLink to="/admin/add-caseStudy" className="nav-link text-white" activeclassname="active">
+              <FaThList className="me-2" /> Add Case-Study
+            </NavLink>
+          </li>
+          <li className="nav-item">
+            <NavLink to="/admin/add-blogs" className="nav-link text-white" activeclassname="active">
+              <FaThList className="me-2" /> Add Blogs
+            </NavLink>
+          </li>
+          <li className="nav-item">
+            <NavLink to="/admin/add-faqs" className="nav-link text-white" activeclassname="active">
+              <FaThList className="me-2" /> Add Faq's
+            </NavLink>
+          </li>
+          <li className="nav-item">
             <NavLink to="/admin/users" className="nav-link text-white" activeclassname="active">
               <FaUsers className="me-2" /> Users
             </NavLink>

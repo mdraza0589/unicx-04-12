@@ -9,11 +9,11 @@ require('dotenv').config();
 
 
 // Middleware
-app.use(cors());
+app.use(cors({
+    origin: 'https://unicx.in' // Replace with your actual frontend domain
+}));
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
-
-
 
 // Request logging
 app.use((req, res, next) => {
@@ -22,25 +22,23 @@ app.use((req, res, next) => {
 });
 
 app.use((req, res, next) => {
+  res.setHeader("Access-Control-Allow-Origin", "*");
+  res.setHeader(
+    "Access-Control-Allow-Headers",
+    "Origin, X-Requested-With, Content-Type, Accept, Authorization"
+  );
+  res.setHeader(
+    "Access-Control-Allow-Methods",
+    "GET, POST, PATCH, PUT, DELETE, OPTIONS"
+  );
+  res.setHeader("Access-Control-Allow-Credentials", "true");
+  next();
+});
 
-    res.setHeader(
-      "Access-Control-Allow-Origin": "*",
-    );
-    res.setHeader(
-      "Access-Control-Allow-Headers",
-      "Origin, X-Requested-With, Content-Type, Accept, Authorization"
-    );
-    res.setHeader(
-      "Access-Control-Allow-Methods",
-      "GET, POST, PATCH, PUT, DELETE, OPTIONS"
-    );
-    res.setHeader("Access-Control-Allow-Credentials", "true");
-    next();
-  });
 
-// File upload middleware
+// File upload middleware (Applied only once here)
 app.use(fileUpload({
-  limits: { fileSize: 10 * 1024 * 1024 }, // 10MB limit
+  limits: { fileSize: 50 * 1024 * 1024 }, // Increased to 50MB for potential large images/content
   createParentPath: true,
   useTempFiles: true,
   tempFileDir: '/tmp/',
@@ -50,6 +48,7 @@ app.use(fileUpload({
 // Ensure upload directories exist
 const uploadsDir = path.join(__dirname, 'uploads');
 const sectionsDir = path.join(uploadsDir, 'sections');
+const caseStudiesDir = path.join(uploadsDir, 'case_studies'); // Ensure case studies directory is also created here
 
 if (!fs.existsSync(uploadsDir)) {
   fs.mkdirSync(uploadsDir, { recursive: true });
@@ -59,6 +58,11 @@ if (!fs.existsSync(uploadsDir)) {
 if (!fs.existsSync(sectionsDir)) {
   fs.mkdirSync(sectionsDir, { recursive: true });
   console.log('Created sections directory');
+}
+
+if (!fs.existsSync(caseStudiesDir)) { // Ensure this directory exists
+  fs.mkdirSync(caseStudiesDir, { recursive: true });
+  console.log('Created case_studies directory');
 }
 
 // Serve static files from uploads directory
@@ -104,8 +108,8 @@ app.post('/upload-section-image', (req, res) => {
   });
 });
 
-const db = require("../server/database");
-require('../server/db')(app, db);
+const db = require("../server/database"); // Assuming '../server/database' correctly initializes your DB connection
+require('../server/db')(app, db); // This is where db.js routes are mounted
 
 // Start server
 app.listen(PORT, () => {

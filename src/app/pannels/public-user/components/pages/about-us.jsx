@@ -4,6 +4,13 @@ import SectionUploadCV from "../../sections/about/section-upload-cv";
 import SectionTopCompanies from "../../sections/about/section-top-companies";
 import { useEffect } from "react";
 import { loadScript } from "../../../../../globals/constants";
+import SectionOurPurpose from "../../sections/about/section-our-purpose";
+import AboutUs from "../../sections/about/section-main-about";
+import SectionService from "../../sections/about/section-our-service";
+import WhyChoose from "../../sections/about/section-why-choose";
+import WhereOperate from "../../sections/about/section-where-operate";
+import MissionVision from "../../sections/about/section-mission-vision";
+import BuildBussiness from "../../sections/about/section-build-bussiness";
 
 function AboutUsPage() {
 
@@ -13,23 +20,22 @@ function AboutUsPage() {
 
     return (
         <>
-            {/* JOBS CATEGORIES SECTION START */}
-            <SectionJobCategories />
-            {/* JOBS CATEGORIES SECTION END */}
+            <AboutUs />
+            <SectionOurPurpose />
+            <SectionService />
+            <WhyChoose/>
+            <MissionVision/>
+            <WhereOperate/>
+            <BuildBussiness/>
 
-            {/* HOW IT WORK SECTION START */}
+
+            {/* <SectionJobCategories />
             <SectionHowItWorks />
-            {/* HOW IT WORK SECTION END */}
-
-            {/* EXPLORE NEW LIFE START */}
             <SectionUploadCV />
-            {/* EXPLORE NEW LIFE END */}
-
-            {/* TOP COMPANIES START */}
-            <SectionTopCompanies />
-            {/* TOP COMPANIES END */}
+            <SectionTopCompanies /> */}
         </>
     )
 }
 
 export default AboutUsPage;
+

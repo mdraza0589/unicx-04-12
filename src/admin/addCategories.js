@@ -7,6 +7,7 @@ import {
   FaTh as DashboardIcon,
   FaLayerGroup as CategoryIcon,
   FaTags as SubCategoryIcon,
+   FaFileAlt as CaseStudyIcon,
   FaBoxes as SubSubCategoryIcon,
 } from 'react-icons/fa';
 
@@ -23,6 +24,7 @@ function AddCategories() {
     { path: '/admin/add-category', name: 'Add Category', icon: <CategoryIcon /> },
     { path: '/admin/add-subcategory', name: 'Add SubCategory', icon: <SubCategoryIcon /> },
     { path: '/admin/add-subsubcategory', name: 'Add SubSubCategory', icon: <SubSubCategoryIcon /> },
+    { path: '/admin/add-casestudy', name: 'Add Case Study', icon: <CaseStudyIcon /> }, // New menu item
   ];
 
   const toggleSidebar = () => setSidebarOpen(!sidebarOpen);

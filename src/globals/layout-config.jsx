@@ -1,9 +1,9 @@
 import Header1 from "../app/common/header/header1";
-import Header2 from "../app/common/header/header2";
+// import Header2 from "../app/common/header/header2";
 import Footer1 from "../app/common/footer/footer1";
-import Footer2 from "../app/common/footer/footer2";
-import Footer3 from "../app/common/footer/footer3";
-import Footer4 from "../app/common/footer/footer4";
+// import Footer2 from "../app/common/footer/footer2";
+// import Footer3 from "../app/common/footer/footer3";
+// import Footer4 from "../app/common/footer/footer4";
 import { publicUser } from "./route-names"
 
 export function showFloatingMenus(currentpath) {
@@ -45,7 +45,7 @@ export function showHeader(currentpath) {
 export function setHeaderType(currentpath) {
     if (currentpath === publicUser.HOME14 ||
         currentpath === publicUser.HOME17) {
-        return <Header2 _config={getHeaderConfig(currentpath)} />
+        // return <Header2 _config={getHeaderConfig(currentpath)} />
     } else {
         return <Header1 _config={getHeaderConfig(currentpath)} />
     }
@@ -67,14 +67,14 @@ export function setFooterType(currentpath) {
         currentpath === publicUser.HOME9 ||
         currentpath === publicUser.HOME10 ||
         currentpath === publicUser.HOME13) {
-        return <Footer2 />
+        // return <Footer2 />
     } else if (currentpath === publicUser.HOME5 ||
         currentpath === publicUser.HOME6 ||
         currentpath === publicUser.HOME16 ||
         currentpath === publicUser.HOME18) {
-        return <Footer3 />
+        // return <Footer3 />
     } else if (currentpath === publicUser.HOME11) {
-        return <Footer4 />
+        // return <Footer4 />
     } else {
         return <Footer1 />
     }

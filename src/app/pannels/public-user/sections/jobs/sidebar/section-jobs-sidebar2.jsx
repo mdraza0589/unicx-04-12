@@ -80,15 +80,15 @@ function SectionJobsSidebar2({ _config }) {
                 <div className="widget tw-sidebar-tags-wrap">
                     <h4 className="section-head-small mb-4">Job Skills</h4>
                     <div className="tagcloud">
-                        <a href="#">Html</a>
-                        <a href="#">Python</a>
-                        <a href="#">WordPress</a>
-                        <a href="#">JavaScript</a>
-                        <a href="#">Figma</a>
-                        <a href="#">Angular</a>
-                        <a href="#">Reactjs</a>
-                        <a href="#">Drupal</a>
-                        <a href="#">Joomla</a>
+                        <button type="button">Html</button>
+                        <button type="button">Python</button>
+                        <button type="button">WordPress</button>
+                        <button type="button">JavaScript</button>
+                        <button type="button">Figma</button>
+                        <button type="button">Angular</button>
+                        <button type="button">Reactjs</button>
+                        <button type="button">Drupal</button>
+                        <button type="button">Joomla</button>
                     </div>
                 </div>
             </div>
